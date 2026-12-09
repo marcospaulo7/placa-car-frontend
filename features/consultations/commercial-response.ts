@@ -27,19 +27,25 @@ export function commercialResponseError(operation: Operation, status: number, pa
     return new CommercialResponseError(lookupUnavailableMessage);
   }
 
+  if (status === 403 && error?.code === 'OWNER_ACCESS_REQUIRED') {
+    return new CommercialResponseError('Confira o código de acesso da consulta privada.');
+  }
   if (status === 503 && error?.code === 'CHECKOUT_DISABLED') {
     return new CommercialResponseError(checkoutDisabledMessage, true);
   }
   return new CommercialResponseError(checkoutUnavailableMessage);
 }
 
-export async function postCommercial<T>(operation: Operation, body: unknown): Promise<T> {
+export async function postCommercial<T>(operation: Operation, body: unknown, token?: string): Promise<T> {
   const path = operation === 'lookup' ? '/api/consultations' : '/api/orders';
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = 'Bearer ' + token;
   const response = await fetch(path, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers,
     body: JSON.stringify(body),
     cache: 'no-store',
+    redirect: 'error',
   }).catch(() => { throw commercialResponseError(operation, 0, null); });
 
   const payload = await response.json().catch(() => null);

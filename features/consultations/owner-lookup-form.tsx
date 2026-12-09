@@ -6,15 +6,17 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { commercialResponseError, lookupUnavailableMessage } from './commercial-response';
+import { OwnerReportCheckout } from './owner-report-checkout';
 import { VehicleSummary, type Vehicle } from './vehicle-summary';
 
 type LookupView =
   | { kind: 'idle' | 'busy' | 'pending' }
   | { kind: 'error'; message: string; field?: 'plate' | 'token' }
-  | { kind: 'ready'; vehicle: Vehicle };
+  | { kind: 'ready'; vehicle: Vehicle; consultationId: string };
 
 export function OwnerLookupForm() {
   const keys = useRef(new Map<string, string>());
+  const orderKeys = useRef(new Map<string, string>());
   const inFlight = useRef(false);
   const tokenField = useRef<HTMLInputElement>(null);
   const plateField = useRef<HTMLInputElement>(null);
@@ -62,8 +64,8 @@ export function OwnerLookupForm() {
         setView({ kind: 'error', field: 'token', message: 'Acesso negado. Confira o código de acesso da consulta privada.' });
       } else if (!response.ok) {
         setView({ kind: 'error', message: commercialResponseError('lookup', response.status, result).message });
-      } else if (result.status === 'ready' && result.vehicle) {
-        setView({ kind: 'ready', vehicle: result.vehicle });
+      } else if (result.status === 'ready' && result.vehicle && typeof result.id === 'string') {
+        setView({ kind: 'ready', vehicle: result.vehicle, consultationId: result.id });
       } else if (result.status === 'pending') {
         setView({ kind: 'pending' });
       } else {
@@ -111,7 +113,17 @@ export function OwnerLookupForm() {
           {view.kind === 'pending' && 'A consulta está em processamento. Você pode verificar novamente com a mesma placa.'}
         </p>
       </Card>
-      {view.kind === 'ready' && <VehicleSummary vehicle={view.vehicle} headingRef={resultHeading} scope="identity" />}
+      {view.kind === 'ready' && (
+        <>
+          <VehicleSummary vehicle={view.vehicle} headingRef={resultHeading} scope="identity" />
+          <OwnerReportCheckout
+            key={view.consultationId}
+            consultationId={view.consultationId}
+            orderKeys={orderKeys.current}
+            accessCode={() => tokenField.current?.value.trim() ?? ''}
+          />
+        </>
+      )}
     </>
   );
 }
