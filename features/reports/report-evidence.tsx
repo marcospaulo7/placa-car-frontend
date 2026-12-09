@@ -1,31 +1,101 @@
+import { AlertCircle, CircleCheck, CircleHelp } from 'lucide-react';
 import { Card } from '../../components/ui/card';
 
 type Evidence = { status?: string; source?: string; details?: { occurrenceCount?: number } };
-export type Report = Partial<Record<'auction' | 'accident' | 'theft' | 'restrictions', Evidence>>;
 const sections = [
   ['auction', 'Leilão'], ['accident', 'Sinistro'], ['theft', 'Roubo ou furto'], ['restrictions', 'Restrições'],
 ] as const;
 
-function evidenceLabel(status?: string) {
-  if (status === 'found') return 'Registro encontrado';
-  if (status === 'not_found') return 'Nenhum registro encontrado na fonte consultada';
-  return 'Informação indisponível';
+export type Report = Partial<Record<(typeof sections)[number][0], Evidence>>;
+type EvidenceStatus = 'found' | 'not_found' | 'unavailable';
+
+const indicators = {
+  found: {
+    label: 'Registro encontrado',
+    summary: 'Com registro',
+    icon: AlertCircle,
+    color: 'bg-amber-50 text-amber-900',
+    priority: 0,
+  },
+  not_found: {
+    label: 'Nenhum registro encontrado na fonte',
+    summary: 'Sem registro na fonte',
+    icon: CircleCheck,
+    color: 'bg-teal-50 text-teal-900',
+    priority: 1,
+  },
+  unavailable: {
+    label: 'Informação indisponível',
+    summary: 'Indisponíveis',
+    icon: CircleHelp,
+    color: 'bg-slate-100 text-slate-700',
+    priority: 2,
+  },
+} as const;
+
+const statuses = ['found', 'not_found', 'unavailable'] as const;
+
+function evidenceStatus(status?: string): EvidenceStatus {
+  if (status === 'found' || status === 'not_found') return status;
+  return 'unavailable';
+}
+
+function sourceLabel(source?: string) {
+  if (source === 'placadata') return 'Placadata';
+  if (source === 'credpro') return 'CredPro';
 }
 
 export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: Report; heading?: 'h2' | 'h3' }) {
+  const counts = { found: 0, not_found: 0, unavailable: 0 };
+  const categories = sections.map(([key, label]) => {
+    const item = report[key];
+    const status = evidenceStatus(item?.status);
+    counts[status] += 1;
+    return { key, label, item, status };
+  }).sort((left, right) => indicators[left.status].priority - indicators[right.status].priority);
+
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
-      {sections.map(([key, label]) => {
-        const item = report[key];
-        return (
-          <Card key={key} className="space-y-2">
-            <Heading className="text-lg font-bold">{label}</Heading>
-            <p className="font-semibold">{evidenceLabel(item?.status)}</p>
-            {typeof item?.details?.occurrenceCount === 'number' && <p className="text-sm">Ocorrências encontradas · {item.details.occurrenceCount}</p>}
-            {item?.source && <p className="text-sm text-slate-600">Fonte consultada · {item.source}</p>}
-          </Card>
-        );
-      })}
+    <div className="space-y-4">
+      <Card className="space-y-3" aria-label="Resumo das categorias">
+        <Heading className="text-lg font-bold">Resumo das categorias</Heading>
+        <dl className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
+          {statuses.map(status => {
+            const indicator = indicators[status];
+            return (
+              <div key={status} className={'rounded-xl px-3 py-3 ' + indicator.color}>
+                <dt className="text-sm leading-tight">{indicator.summary}</dt>
+                <dd className="mt-1 text-2xl font-bold tabular-nums">{counts[status]}</dd>
+              </div>
+            );
+          })}
+        </dl>
+        {counts.unavailable > 0 && (
+          <p className="text-sm leading-relaxed text-slate-600">
+            Nas categorias indisponíveis, a fonte não permitiu confirmar se há registros.
+          </p>
+        )}
+      </Card>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {categories.map(({ key, label, item, status }) => {
+          const { icon: Icon, label: statusLabel, color } = indicators[status];
+          const count = item?.details?.occurrenceCount;
+          const source = sourceLabel(item?.source);
+          return (
+            <Card key={key} className="space-y-3">
+              <Heading className="text-lg font-bold">{label}</Heading>
+              <p className={'flex w-fit items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm font-semibold ' + color}>
+                <Icon size={16} className="shrink-0" aria-hidden="true" />
+                {statusLabel}
+              </p>
+              {status === 'found' && typeof count === 'number' && Number.isSafeInteger(count) && count > 0 && (
+                <p className="text-sm">{count} {count === 1 ? 'ocorrência encontrada' : 'ocorrências encontradas'}</p>
+              )}
+              {source && <p className="text-sm text-slate-600">Fonte consultada · {source}</p>}
+            </Card>
+          );
+        })}
+      </div>
     </div>
   );
 }

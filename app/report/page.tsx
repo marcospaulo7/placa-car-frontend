@@ -25,8 +25,10 @@ export default function ReportPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ token }),
         cache: 'no-store',
+        redirect: 'error',
       }).then(async (response) => {
-        if (!response.ok) throw Error();
+        if (response.status === 404) throw Error('Link inválido ou expirado.');
+        if (!response.ok) throw Error('Relatório temporariamente indisponível.');
         return response.json();
       });
     }
@@ -34,8 +36,10 @@ export default function ReportPage() {
     let active = true;
     request.current.then((data) => {
       if (active) setResult(data);
-    }).catch(() => {
-      if (active) setError('Relatório indisponível.');
+    }).catch((failure: unknown) => {
+      if (active) setError(failure instanceof Error && failure.message === 'Link inválido ou expirado.'
+        ? failure.message
+        : 'Relatório temporariamente indisponível.');
     });
     return () => { active = false; };
   }, []);
