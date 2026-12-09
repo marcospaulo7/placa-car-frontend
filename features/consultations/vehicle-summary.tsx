@@ -18,6 +18,7 @@ export type Vehicle = {
   year: number;
   market?: Market;
   fipe?: { month: string; priceCents: number }[];
+  fipeReference?: { priceCents: number; source: 'credpro' };
   technical?: Record<string, string>;
 };
 
@@ -60,7 +61,11 @@ export function VehicleSummary({ vehicle, headingRef, scope = 'full' }: {
             <dd className="font-semibold">{vehicle.year > 0 ? vehicle.year : 'Indisponível'}</dd>
           </div>
         </dl>
-        <p className="text-sm text-slate-600">O piloto cobre apenas a identificação. FIPE, anúncios, ficha técnica e histórico ficam fora desta consulta.</p>
+        <p className="text-sm text-slate-600">
+          {vehicle.fipeReference ? (
+            <>Referência FIPE informada pela CredPro: <strong>{money(vehicle.fipeReference.priceCents)}</strong>. A fonte não informou o mês.</>
+          ) : 'Esta consulta mostra apenas a identificação do veículo.'}
+        </p>
       </Card>
     );
   }

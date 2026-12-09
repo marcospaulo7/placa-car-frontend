@@ -7,7 +7,11 @@ import { Input } from '../../components/ui/input';
 import { checkoutDisabledMessage, checkoutUnavailableMessage, CommercialResponseError, postCommercial } from './commercial-response';
 import { money } from './vehicle-summary';
 
-type OfferState = { status: 'loading' | 'disabled' | 'unavailable' } | { status: 'available'; priceCents: number };
+type PlanCode = 'provenance' | 'complete';
+type ReportPlan = { code: PlanCode; priceCents: number };
+type OfferState = { status: 'loading' | 'disabled' | 'unavailable' } | { status: 'available'; plans: ReportPlan[] };
+
+const planNames: Record<PlanCode, string> = { provenance: 'Procedência', complete: 'Completo' };
 
 export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
   consultationId: string;
@@ -15,6 +19,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
   orderKeys: Map<string, string>;
 }) {
   const [offer, setOffer] = useState<OfferState>({ status: 'loading' });
+  const [selectedCode, setSelectedCode] = useState<PlanCode>('provenance');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
@@ -25,26 +30,32 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
       .then(async response => {
         if (!response.ok) throw Error();
         const { products } = await response.json();
-        const plan = (products as { code: string; active: boolean; priceCents: number }[])
-          .find(product => product.code === 'provenance' && product.active === true);
-        setOffer(plan && Number.isSafeInteger(plan.priceCents) && plan.priceCents > 0
-          ? { status: 'available', priceCents: plan.priceCents }
+        const plans = (products as { code: string; active: boolean; priceCents: number }[])
+          .filter((product): product is ReportPlan & { active: true } =>
+            (product.code === 'provenance' || product.code === 'complete') && product.active === true &&
+            Number.isSafeInteger(product.priceCents) && product.priceCents > 0);
+        setOffer(plans.length
+          ? { status: 'available', plans }
           : { status: 'disabled' });
       })
       .catch(() => { if (!controller.signal.aborted) setOffer({ status: 'unavailable' }); });
     return () => controller.abort();
   }, [consultationId]);
 
+  const plan = offer.status === 'available'
+    ? offer.plans.find(item => item.code === selectedCode) ?? offer.plans[0]
+    : undefined;
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || offer.status !== 'available') return;
+    if (inFlight.current || !plan) return;
     const token = accessCode();
     if (!/^[a-f0-9]{64}$/.test(token)) {
       setError('Confira o código de acesso da consulta privada.');
       return;
     }
     const email = String(new FormData(event.currentTarget).get('email') ?? '').trim();
-    const fingerprint = JSON.stringify([consultationId, email]);
+    const fingerprint = JSON.stringify([consultationId, plan.code, email]);
     const key = orderKeys.get(fingerprint) ?? crypto.randomUUID();
     orderKeys.set(fingerprint, key);
     inFlight.current = true;
@@ -52,7 +63,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
     setError('');
     try {
       const order = await postCommercial<{ id: string; url: string }>('checkout', {
-        consultationId, product: 'provenance', email, key,
+        consultationId, product: plan.code, email, key,
       }, token);
       if (typeof order.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(order.id) || typeof order.url !== 'string') {
         throw Error(checkoutUnavailableMessage);
@@ -74,16 +85,32 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
 
   return (
     <Card className="space-y-3">
-      <h2 className="text-xl font-bold">Relatório de procedência</h2>
+      <h2 className="text-xl font-bold">Relatório veicular</h2>
       {offer.status === 'loading' && <p role="status">Verificando disponibilidade.</p>}
       {offer.status === 'disabled' && <p>{checkoutDisabledMessage}</p>}
       {offer.status === 'unavailable' && <p>{checkoutUnavailableMessage}</p>}
-      {offer.status === 'available' && (
+      {offer.status === 'available' && plan && (
         <>
           <p className="text-sm text-slate-600">
             Consulte registros de leilão, sinistro, roubo ou furto e restrições, conforme a cobertura da fonte.
           </p>
-          <p className="font-semibold">{money(offer.priceCents)}</p>
+          {offer.plans.length > 1 ? (
+            <div className="grid gap-2">
+              <label htmlFor="owner-report-plan">Plano do relatório</label>
+              <select id="owner-report-plan" className="rounded-md border border-slate-400 bg-white p-2"
+                value={plan.code} disabled={busy} onChange={event => {
+                  const code = event.target.value;
+                  if (code === 'provenance' || code === 'complete') {
+                    setSelectedCode(code);
+                    setError('');
+                  }
+                }}>
+                {offer.plans.map(item => (
+                  <option key={item.code} value={item.code}>{planNames[item.code]} · {money(item.priceCents)}</option>
+                ))}
+              </select>
+            </div>
+          ) : <p className="font-semibold">{planNames[plan.code]} · {money(plan.priceCents)}</p>}
           <form method="post" className="grid gap-2" onSubmit={submit} aria-busy={busy}>
             <label htmlFor="owner-report-email">E-mail para receber o relatório</label>
             <Input id="owner-report-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={busy} />
