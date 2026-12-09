@@ -6,7 +6,7 @@ const sections = [
   ['auction', 'Leilão'], ['accident', 'Sinistro'], ['theft', 'Roubo ou furto'], ['restrictions', 'Restrições'],
 ] as const;
 
-export type Report = Partial<Record<(typeof sections)[number][0], Evidence>>;
+export type ReportEvidenceData = Partial<Record<(typeof sections)[number][0] | 'recall', Evidence>>;
 type EvidenceStatus = 'found' | 'not_found' | 'unavailable';
 
 const indicators = {
@@ -45,9 +45,10 @@ function sourceLabel(source?: string) {
   if (source === 'credpro') return 'CredPro';
 }
 
-export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: Report; heading?: 'h2' | 'h3' }) {
+export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: ReportEvidenceData; heading?: 'h2' | 'h3' }) {
   const counts = { found: 0, not_found: 0, unavailable: 0 };
-  const categories = sections.map(([key, label]) => {
+  const includedSections = report.recall ? [...sections, ['recall', 'Recall'] as const] : sections;
+  const categories = includedSections.map(([key, label]) => {
     const item = report[key];
     const status = evidenceStatus(item?.status);
     counts[status] += 1;

@@ -8,7 +8,7 @@ import { checkoutDisabledMessage, checkoutUnavailableMessage, CommercialResponse
 import { money } from './vehicle-summary';
 
 type PlanCode = 'provenance' | 'complete';
-type ReportPlan = { code: PlanCode; priceCents: number };
+type ReportPlan = { code: PlanCode; priceCents: number; includesRecall?: boolean };
 type OfferState = { status: 'loading' | 'disabled' | 'unavailable' } | { status: 'available'; plans: ReportPlan[] };
 
 const planNames: Record<PlanCode, string> = { provenance: 'Procedência', complete: 'Completo' };
@@ -30,7 +30,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
       .then(async response => {
         if (!response.ok) throw Error();
         const { products } = await response.json();
-        const plans = (products as { code: string; active: boolean; priceCents: number }[])
+        const plans = (products as { code: string; active: boolean; priceCents: number; includesRecall?: boolean }[])
           .filter((product): product is ReportPlan & { active: true } =>
             (product.code === 'provenance' || product.code === 'complete') && product.active === true &&
             Number.isSafeInteger(product.priceCents) && product.priceCents > 0);
@@ -111,6 +111,9 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
               </select>
             </div>
           ) : <p className="font-semibold">{planNames[plan.code]} · {money(plan.priceCents)}</p>}
+          {plan.includesRecall === true && (
+            <p className="text-sm text-slate-600">Este plano inclui a consulta a registros de recall, conforme a cobertura da fonte.</p>
+          )}
           <form method="post" className="grid gap-2" onSubmit={submit} aria-busy={busy}>
             <label htmlFor="owner-report-email">E-mail para receber o relatório</label>
             <Input id="owner-report-email" name="email" type="email" autoComplete="email" required maxLength={254} disabled={busy} />

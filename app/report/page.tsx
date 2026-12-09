@@ -5,7 +5,12 @@ import Link from 'next/link';
 import { SiteShell } from '../../components/layout/site-shell';
 import { Card } from '../../components/ui/card';
 
-import { ReportEvidence, type Report } from '../../features/reports/report-evidence';
+import { ReportEvidence, type ReportEvidenceData } from '../../features/reports/report-evidence';
+import { VehicleSummary, type Vehicle } from '../../features/consultations/vehicle-summary';
+
+type Report = ReportEvidenceData & {
+  vehicleDetails?: Pick<Vehicle, 'plate' | 'make' | 'model' | 'year' | 'fipe' | 'technical'>;
+};
 
 export default function ReportPage() {
   const [result, setResult] = useState<Report | null>(null);
@@ -55,6 +60,7 @@ export default function ReportPage() {
       ) : result ? (
         <>
           <p className="text-slate-600">Os resultados refletem as fontes consultadas. Podem existir ocorrências fora da cobertura dessas fontes.</p>
+          {result.vehicleDetails && <VehicleSummary vehicle={result.vehicleDetails} scope="report" />}
           <ReportEvidence report={result} />
         </>
       ) : <Card><p role="status">Carregando relatório…</p></Card>}
