@@ -1,5 +1,13 @@
 # Handoff — 2026-12-09
 
+## Preparação para homologação conjunta do Procedência — 2026-12-09
+
+O backend `6d0e233` protege a criação do checkout com o código de acesso do responsável, separa os links de sandbox e produção e sinaliza revisão quando o relatório inteiro fica indisponível. Inclui o comando de disparo privado do worker, que ainda precisa ser agendado. O frontend `b78ddf9` conecta um resultado da consulta privada ao Procedência com preço do catálogo, e-mail de entrega e retorno do pagamento. A Placadata será o fornecedor do primeiro teste e o plano Completo continua indisponível com esse adaptador.
+
+Typecheck passou nos dois repositórios e a sintaxe do comando do worker foi conferida. Foram preparados testes unitários do seletor de checkout. A execução da nova suíte e a homologação funcional foram reservadas para a rodada conjunta. Nenhuma consulta, pagamento, envio, implantação ou mudança de infraestrutura foi feita.
+
+A rodada conjunta ainda exige ambiente isolado, credenciais de sandbox, coletor e webhook do Mercado Pago, entrega Resend, preço e cobertura da Placadata e autorização do responsável para uma consulta de histórico. O roteiro está em `docs/release-safety.md` no backend.
+
 ## Interface do piloto simplificado — 2026-12-09
 
 Frontend `8360772` implantado com status SUCCESS no Railway. A página inicial tem visual automotivo e acesso direto à demonstração. A consulta privada mostra a identificação da placa com marca, modelo e ano, informa o escopo do piloto e preserva a chave da mesma placa enquanto a página fica aberta.
