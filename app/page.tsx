@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import { SiteShell } from '../components/layout/site-shell';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
@@ -23,13 +24,13 @@ async function post<T>(path: string, body: unknown, failure: string): Promise<T>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
     cache: 'no-store',
-  });
+  }).catch(() => { throw Error(failure); });
   if (response.status === 429) throw Error('Aguarde antes de tentar novamente.');
   if (response.status === 404 && path === '/api/consultations') {
     throw Error('Veículo não encontrado na fonte consultada.');
   }
   if (!response.ok) throw Error(failure);
-  return response.json();
+  return response.json().catch(() => { throw Error(failure); });
 }
 
 export default function Home() {
@@ -43,6 +44,19 @@ export default function Home() {
   const [checkoutError, setCheckoutError] = useState('');
   const lookupKey = useRef('');
   const orderKeys = useRef(new Map<string, string>());
+  const resultHeading = useRef<HTMLHeadingElement>(null);
+  const checkoutHeading = useRef<HTMLHeadingElement>(null);
+
+  const consultationId = consultation?.id;
+  const selectedProduct = plan?.code;
+
+  useEffect(() => {
+    if (consultationId) resultHeading.current?.focus();
+  }, [consultationId]);
+
+  useEffect(() => {
+    if (selectedProduct) checkoutHeading.current?.focus();
+  }, [selectedProduct]);
 
   async function consult(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -112,7 +126,7 @@ export default function Home() {
       <section className="relative overflow-hidden rounded-3xl bg-brand-900 px-6 py-10 text-white sm:px-12 sm:py-16 lg:px-16">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,#087f8377,transparent_65%)]" />
         <div className="relative max-w-2xl space-y-6">
-          <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-6xl">Conheça o veículo antes de comprar</h1>
+          <h1 className="max-w-xl text-4xl font-bold tracking-tight text-balance sm:text-6xl">Conheça o veículo antes de comprar</h1>
           <p className="max-w-lg text-slate-200">
             Consulte a placa para ver a identificação do veículo, a referência FIPE e os preços de anúncios comparáveis quando disponíveis.
           </p>
@@ -129,13 +143,16 @@ export default function Home() {
               setCheckoutError('');
             }}
           />
-          <p role="status" className="text-sm text-slate-200 empty:hidden">
+          <Link href="/demo" className="inline-flex items-center gap-2 text-sm font-semibold text-teal-100 underline underline-offset-4 hover:text-white">
+            Ver demonstração <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <p role="status" className="text-sm text-slate-200 empty:sr-only">
             {busy === 'lookup' ? 'Consultando as informações disponíveis para esta placa.' : lookupMessage}
           </p>
         </div>
       </section>
 
-      {consultation && <VehicleSummary vehicle={{ ...consultation.vehicle, market: consultation.market }} />}
+      {consultation && <VehicleSummary headingRef={resultHeading} vehicle={{ ...consultation.vehicle, market: consultation.market }} />}
 
       {consultation && (
         <section aria-labelledby="plans-heading" className="space-y-4">
@@ -161,7 +178,7 @@ export default function Home() {
 
       {plan && (
         <Card aria-labelledby="checkout-heading" className="space-y-4">
-          <h2 id="checkout-heading" className="text-xl font-bold">{plans[plan.code].name} · {money(plan.priceCents)}</h2>
+          <h2 id="checkout-heading" ref={checkoutHeading} tabIndex={-1} className="scroll-mt-4 text-xl font-bold">{plans[plan.code].name} · {money(plan.priceCents)}</h2>
           <p className="text-sm text-slate-600">O link do relatório será enviado por e-mail após a confirmação do pagamento e a geração do relatório.</p>
           <form onSubmit={checkout} className="grid max-w-lg gap-2">
             <label htmlFor="checkout-email" className="text-sm font-semibold">E-mail para receber o relatório</label>
@@ -174,7 +191,7 @@ export default function Home() {
               {busy === 'checkout' ? 'Abrindo pagamento…' : 'Continuar para pagamento'} <ArrowRight size={17} aria-hidden="true" />
             </Button>
           </form>
-          <p role="alert" className="text-sm text-red-800 empty:hidden">{checkoutError}</p>
+          <p role="alert" className="text-sm text-red-800 empty:sr-only">{checkoutError}</p>
         </Card>
       )}
     </SiteShell>

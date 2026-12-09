@@ -49,7 +49,7 @@ export default function Recover() {
             {busy ? 'Solicitando…' : 'Solicitar link'}
           </Button>
         </form>
-        <p role="status" className="text-sm text-slate-700 empty:hidden">{message}</p>
+        <p role="status" className="text-sm text-slate-700 empty:sr-only">{message}</p>
       </Card>
     </SiteShell>
   );

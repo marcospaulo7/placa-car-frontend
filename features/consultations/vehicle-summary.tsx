@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { BadgeDollarSign, CarFront, Gauge, TrendingUp } from 'lucide-react';
 import { Card } from '../../components/ui/card';
 
@@ -25,17 +26,17 @@ const percent = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, style
 
 export const money = (cents: number) => currency.format(cents / 100);
 
-export function VehicleSummary({ vehicle }: { vehicle: Vehicle }) {
+export function VehicleSummary({ vehicle, headingRef }: { vehicle: Vehicle; headingRef?: Ref<HTMLHeadingElement> }) {
   const technical = Object.entries(vehicle.technical ?? {});
   const market = vehicle.market;
 
   return (
     <section aria-labelledby="vehicle-heading" className="space-y-4">
-      <Card className="flex flex-wrap items-center gap-4">
-        <CarFront className="text-brand-700" aria-hidden="true" />
-        <div>
+      <Card className="flex items-center gap-4">
+        <CarFront className="shrink-0 text-brand-700" aria-hidden="true" />
+        <div className="min-w-0">
           <p className="text-sm text-slate-600">{vehicle.plate}</p>
-          <h2 id="vehicle-heading" className="text-2xl font-bold tracking-tight">
+          <h2 id="vehicle-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-2xl font-bold tracking-tight">
             {vehicle.make} {vehicle.model} {vehicle.year}
           </h2>
         </div>

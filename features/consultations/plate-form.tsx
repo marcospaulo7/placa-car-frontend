@@ -13,7 +13,7 @@ type PlateFormProps = {
 
 export function PlateForm({ plate, busy, lookingUp, onPlateChange, onSubmit }: PlateFormProps) {
   return (
-    <form onSubmit={onSubmit} className="max-w-lg space-y-2">
+    <form onSubmit={onSubmit} className="grid max-w-lg gap-2">
       <label htmlFor="plate" className="text-sm font-semibold">Placa do veículo</label>
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input

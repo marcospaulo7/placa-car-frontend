@@ -5,17 +5,7 @@ import Link from 'next/link';
 import { SiteShell } from '../../components/layout/site-shell';
 import { Card } from '../../components/ui/card';
 
-type Evidence = { status?: string; source?: string; details?: { occurrenceCount?: number } };
-type Report = Partial<Record<'auction' | 'accident' | 'theft' | 'restrictions', Evidence>>;
-const sections = [
-  ['auction', 'Leilão'], ['accident', 'Sinistro'], ['theft', 'Roubo ou furto'], ['restrictions', 'Restrições'],
-] as const;
-
-function evidenceLabel(status?: string) {
-  if (status === 'found') return 'Registro encontrado';
-  if (status === 'not_found') return 'Nenhum registro encontrado na fonte consultada';
-  return 'Informação indisponível';
-}
+import { ReportEvidence, type Report } from '../../features/reports/report-evidence';
 
 export default function ReportPage() {
   const [result, setResult] = useState<Report | null>(null);
@@ -61,19 +51,7 @@ export default function ReportPage() {
       ) : result ? (
         <>
           <p className="text-slate-600">Os resultados refletem as fontes consultadas. Podem existir ocorrências fora da cobertura dessas fontes.</p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {sections.map(([key, label]) => {
-              const item = result[key];
-              return (
-                <Card key={key} className="space-y-2">
-                  <h2 className="text-lg font-bold">{label}</h2>
-                  <p className="font-semibold">{evidenceLabel(item?.status)}</p>
-                  {typeof item?.details?.occurrenceCount === 'number' && <p className="text-sm">Ocorrências encontradas · {item.details.occurrenceCount}</p>}
-                  {item?.source && <p className="text-sm text-slate-600">Fonte consultada · {item.source}</p>}
-                </Card>
-              );
-            })}
-          </div>
+          <ReportEvidence report={result} />
         </>
       ) : <Card><p role="status">Carregando relatório…</p></Card>}
     </SiteShell>
