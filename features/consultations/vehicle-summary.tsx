@@ -26,7 +26,45 @@ const percent = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1, style
 
 export const money = (cents: number) => currency.format(cents / 100);
 
-export function VehicleSummary({ vehicle, headingRef }: { vehicle: Vehicle; headingRef?: Ref<HTMLHeadingElement> }) {
+export function VehicleSummary({ vehicle, headingRef, scope = 'full' }: {
+  vehicle: Vehicle;
+  headingRef?: Ref<HTMLHeadingElement>;
+  scope?: 'full' | 'identity';
+}) {
+  if (scope === 'identity') {
+    return (
+      <Card aria-labelledby="vehicle-heading" className="space-y-5 border-teal-200">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-brand-700">
+            <CarFront size={22} aria-hidden="true" />
+          </span>
+          <h2 id="vehicle-heading" ref={headingRef} tabIndex={-1} className="scroll-mt-4 text-2xl font-bold tracking-tight">
+            Veículo identificado
+          </h2>
+        </div>
+        <dl className="grid grid-cols-2 gap-4 border-y border-slate-200 py-4 sm:grid-cols-4">
+          <div className="min-w-0">
+            <dt className="text-sm text-slate-600">Placa</dt>
+            <dd className="font-mono font-semibold tracking-wide">{vehicle.plate || 'Indisponível'}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-sm text-slate-600">Marca</dt>
+            <dd className="font-semibold wrap-break-word">{vehicle.make || 'Indisponível'}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-sm text-slate-600">Modelo</dt>
+            <dd className="font-semibold wrap-break-word">{vehicle.model || 'Indisponível'}</dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="text-sm text-slate-600">Ano</dt>
+            <dd className="font-semibold">{vehicle.year > 0 ? vehicle.year : 'Indisponível'}</dd>
+          </div>
+        </dl>
+        <p className="text-sm text-slate-600">O piloto cobre apenas a identificação. FIPE, anúncios, ficha técnica e histórico ficam fora desta consulta.</p>
+      </Card>
+    );
+  }
+
   const technical = Object.entries(vehicle.technical ?? {});
   const market = vehicle.market;
 

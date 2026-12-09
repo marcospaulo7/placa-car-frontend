@@ -1,27 +1,8 @@
 import { SiteShell } from '../../components/layout/site-shell';
 import { Button } from '../../components/ui/button';
-import { VehicleSummary, type Vehicle } from '../../features/consultations/vehicle-summary';
+import { VehicleSummary } from '../../features/consultations/vehicle-summary';
+import { exampleVehicle } from '../../features/consultations/example-vehicle';
 import { ReportEvidence } from '../../features/reports/report-evidence';
-
-const example: Vehicle = {
-  plate: 'Placa ilustrativa',
-  make: 'Marca Exemplo',
-  model: 'Compacto',
-  year: 2020,
-  fipe: [
-    { month: 'Dezembro de 2026', priceCents: 6_400_000 },
-    { month: 'Novembro de 2026', priceCents: 6_360_000 },
-  ],
-  market: {
-    status: 'available',
-    sampleSize: 5,
-    medianCents: 6_250_000,
-    minCents: 5_990_000,
-    maxCents: 6_490_000,
-    differencePercent: -2.34375,
-  },
-  technical: { Carroceria: 'Hatch', Câmbio: 'Manual', Combustível: 'Flex' },
-};
 
 export default function DemoPage() {
   return (
@@ -38,7 +19,7 @@ export default function DemoPage() {
       </section>
       <div id="consulta" className="scroll-mt-4 space-y-3">
         <p className="text-sm font-semibold text-brand-700">Consulta com valores ilustrativos</p>
-        <VehicleSummary vehicle={example} />
+        <VehicleSummary vehicle={exampleVehicle} />
       </div>
       <section id="relatorio" aria-labelledby="example-report-heading" className="scroll-mt-4 space-y-4">
         <h2 id="example-report-heading" className="text-2xl font-bold tracking-tight">Relatório de exemplo</h2>
