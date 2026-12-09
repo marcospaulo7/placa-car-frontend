@@ -1,3 +1,4 @@
+import {isTrustedOrigin} from '../../../lib/server/request-origin';
 import {readSmallBody} from '../../../lib/server/request-body';
 import {cookies} from 'next/headers';
 export async function POST(request:Request){
@@ -5,7 +6,7 @@ export async function POST(request:Request){
  try{
  const session=(await cookies()).get('placa_session')?.value;
  if(!session||!/^[A-Za-z0-9_-]{43}$/.test(session))return Response.json({code:'UNAUTHORIZED'},{status:401,headers});
- if(!process.env.APP_BASE_URL||request.headers.get('origin')!==process.env.APP_BASE_URL)return Response.json({code:'FORBIDDEN'},{status:403,headers});
+ if(!isTrustedOrigin(request.headers.get('origin')))return Response.json({code:'FORBIDDEN'},{status:403,headers});
  const base=process.env.SERVICE_URL;if(!base)throw Error();
  const body=await readSmallBody(request);if(!body)return Response.json({code:'INVALID_ORDER'},{status:400,headers});
  const response=await fetch(new URL('/api/v1/orders',base),{method:'POST',headers:{'Content-Type':'application/json','x-placa-session':session},body,cache:'no-store',redirect:'error',signal:AbortSignal.timeout(15000)});

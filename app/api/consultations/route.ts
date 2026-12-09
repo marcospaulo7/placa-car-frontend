@@ -1,10 +1,11 @@
+import {isTrustedOrigin} from '../../../lib/server/request-origin';
 import {readSmallJson} from '../../../lib/server/request-body';
 import {cookies} from 'next/headers';
 import {randomBytes} from 'node:crypto';
 export async function POST(request:Request){
  const headers={'Cache-Control':'no-store'};
  if(!process.env.SERVICE_URL)return Response.json({code:'SERVICE_UNAVAILABLE'},{status:503,headers});
- if(!process.env.APP_BASE_URL||request.headers.get('origin')!==process.env.APP_BASE_URL)return Response.json({code:'FORBIDDEN'},{status:403,headers});
+ if(!isTrustedOrigin(request.headers.get('origin')))return Response.json({code:'FORBIDDEN'},{status:403,headers});
  try{
  const body=await readSmallJson(request);
  if(!body||typeof body.plate!=='string'||body.plate.length>12||typeof body.key!=='string'||!/^[A-Za-z0-9_-]{16,128}$/.test(body.key))return Response.json({code:'INVALID_REQUEST'},{status:400,headers});

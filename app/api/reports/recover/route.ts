@@ -1,8 +1,9 @@
+import {isTrustedOrigin} from '../../../../lib/server/request-origin';
 import {readSmallJson} from '../../../../lib/server/request-body';
 export async function POST(request:Request){
  const headers={'Cache-Control':'no-store'};
  try{
- if(!process.env.APP_BASE_URL||request.headers.get('origin')!==process.env.APP_BASE_URL)return Response.json({code:'FORBIDDEN'},{status:403,headers});
+ if(!isTrustedOrigin(request.headers.get('origin')))return Response.json({code:'FORBIDDEN'},{status:403,headers});
  const body=await readSmallJson(request);
  if(!body||typeof body.orderId!=='string'||body.orderId.length!==36||typeof body.email!=='string'||body.email.length>254)return Response.json({code:'INVALID_REQUEST'},{status:400,headers});
  const base=process.env.SERVICE_URL;if(!base)throw Error();
