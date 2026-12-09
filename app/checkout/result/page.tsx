@@ -1,0 +1,1 @@
+export default function CheckoutResult(){return <main><h1>Pagamento em verificação</h1><p>O relatório será enviado ao e-mail informado após a confirmação do pagamento e o processamento da consulta. O retorno do checkout não confirma o pagamento.</p><a href="/">Voltar ao início</a></main>;}
