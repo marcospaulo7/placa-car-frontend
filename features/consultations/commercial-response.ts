@@ -27,6 +27,9 @@ export function commercialResponseError(operation: Operation, status: number, pa
     return new CommercialResponseError(lookupUnavailableMessage);
   }
 
+  if (status === 409 && error?.code === 'OFFER_CHANGED') {
+    return new CommercialResponseError('O plano foi atualizado. Abra a consulta novamente para conferir o que está incluído.');
+  }
   if (status === 403 && error?.code === 'OWNER_ACCESS_REQUIRED') {
     return new CommercialResponseError('Confira o código de acesso da consulta privada.');
   }

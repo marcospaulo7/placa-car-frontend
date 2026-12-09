@@ -55,7 +55,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
       return;
     }
     const email = String(new FormData(event.currentTarget).get('email') ?? '').trim();
-    const fingerprint = JSON.stringify([consultationId, plan.code, email]);
+    const fingerprint = JSON.stringify([consultationId, plan.code, email, plan.includesRecall === true]);
     const key = orderKeys.get(fingerprint) ?? crypto.randomUUID();
     orderKeys.set(fingerprint, key);
     inFlight.current = true;
@@ -63,7 +63,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
     setError('');
     try {
       const order = await postCommercial<{ id: string; url: string }>('checkout', {
-        consultationId, product: plan.code, email, key,
+        consultationId, product: plan.code, email, key, includesRecall: plan.includesRecall === true,
       }, token);
       if (typeof order.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(order.id) || typeof order.url !== 'string') {
         throw Error(checkoutUnavailableMessage);
