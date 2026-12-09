@@ -1,2 +1,25 @@
 @import "tailwindcss";
-@theme { --color-brand-900:#142b40; --color-brand-600:#087f83; --color-brand-700:#06676b; --color-canvas:#f4f7fa; }
+
+@theme {
+  --color-brand-900: #142b40;
+  --color-brand-600: #087f83;
+  --color-brand-700: #06676b;
+  --color-canvas: #f4f7fa;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-brand-900 antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

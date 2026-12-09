@@ -1,20 +1,182 @@
 'use client';
-import {useState,useRef} from 'react';
-import './demo.css';
-type Vehicle={plate:string;make:string;model:string;year:number;market?:{status:'available'|'unavailable';sampleSize?:number;medianCents?:number;minCents?:number;maxCents?:number;differencePercent?:number};fipe?:{month:string;priceCents:number}[];technical?:Record<string,string>};
-type Product={code:string;priceCents:number;active:boolean};
-const money=(c:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(c/100);
-async function post(path:string,body:unknown){
- const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
- const data=await r.json();if(!r.ok)throw Error(r.status===404?'Veículo não encontrado.':r.status===429?'Aguarde antes de tentar novamente.':'Serviço temporariamente indisponível.');
- return data;
+
+import { useRef, useState, type FormEvent } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { SiteShell } from '../components/layout/site-shell';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { Input } from '../components/ui/input';
+import { PlateForm } from '../features/consultations/plate-form';
+import { money, VehicleSummary, type Vehicle } from '../features/consultations/vehicle-summary';
+
+const plans = {
+  provenance: { name: 'Procedência', description: 'Indicadores de leilão, sinistro, roubo ou furto e restrições.' },
+  complete: { name: 'Completo', description: 'Indicadores de procedência e detalhes adicionais de histórico, conforme disponibilidade.' },
+};
+type Product = { code: keyof typeof plans; priceCents: number; active: boolean };
+type Consultation = { status: 'ready'; id: string; vehicle: Vehicle; market?: Vehicle['market'] } | { status: 'pending' };
+type Checkout = { id: string; url: string };
+
+async function post<T>(path: string, body: unknown, failure: string): Promise<T> {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    cache: 'no-store',
+  });
+  if (response.status === 429) throw Error('Aguarde antes de tentar novamente.');
+  if (response.status === 404 && path === '/api/consultations') {
+    throw Error('Veículo não encontrado na fonte consultada.');
+  }
+  if (!response.ok) throw Error(failure);
+  return response.json();
 }
-export default function Home(){
- const [plate,setPlate]=useState(''),[vehicle,setVehicle]=useState<Vehicle|null>(null),[id,setId]=useState(''),[products,setProducts]=useState<Product[]>([]),[plan,setPlan]=useState<Product|null>(null),[email,setEmail]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- const lookupKey=useRef(''),orderKey=useRef('');
- async function run(task:()=>Promise<void>){setBusy(true);setError('');try{await task();}catch(e){setError(e instanceof Error?e.message:'Serviço indisponível.');}finally{setBusy(false);}}
- return <main className="shell"><header><strong>PLACA<span>CAR</span></strong></header><section className="hero"><h1>Conheça o veículo antes de comprar.</h1><form onSubmit={e=>{e.preventDefault();void run(async()=>{lookupKey.current||=crypto.randomUUID();const result=await post('/api/consultations',{plate,key:lookupKey.current});if(result.status!=='ready'||!result.vehicle){setError('Consulta ainda indisponível. Tente novamente.');return;}setVehicle({...result.vehicle,market:result.market});setId(result.id);const catalog=await fetch('/api/products',{cache:'no-store'});if(catalog.ok)setProducts((await catalog.json()).products);});}}><input aria-label="Placa" required pattern="[A-Z]{3}[0-9][A-Z0-9][0-9]{2}" maxLength={7} disabled={busy} value={plate} placeholder="ABC1D23" onChange={e=>{setPlate(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''));lookupKey.current='';orderKey.current='';setVehicle(null);setPlan(null);setId('');}}/><button disabled={busy}>Consultar grátis</button></form><p role="alert">{error}</p></section>
- {vehicle&&<section className="panel"><h2>{vehicle.make} {vehicle.model} {vehicle.year}</h2><h3>Referências FIPE</h3>{vehicle.fipe?.length?<ul>{vehicle.fipe.map((f,i)=><li key={i}>{f.month}: {money(f.priceCents)}</li>)}</ul>:<p>Indisponível</p>}<h3>Preços anunciados</h3>{vehicle.market?.status==='available'&&typeof vehicle.market.medianCents==='number'?<><p>Mediana: {money(vehicle.market.medianCents)} • {vehicle.market.sampleSize} anúncios comparáveis</p><p>Faixa: {money(vehicle.market.minCents??vehicle.market.medianCents)} a {money(vehicle.market.maxCents??vehicle.market.medianCents)}</p>{typeof vehicle.market.differencePercent==='number'&&<p>Diferença da mediana em relação à FIPE: {vehicle.market.differencePercent.toFixed(1)}%</p>}<p>Valores anunciados, não preços efetivos de venda.</p></>:<p>Comparação indisponível.</p>}<h3>Ficha técnica</h3>{Object.entries(vehicle.technical||{}).map(([k,v])=><p key={k}>{k}: {v}</p>)}<div className="plans">{products.filter(p=>p.code!=='free').map(p=><article className="panel" key={p.code}><h3>{p.code==='complete'?'Completo':'Procedência'}</h3><p>{money(p.priceCents)}</p><button disabled={!p.active||busy} onClick={()=>{setPlan(p);orderKey.current='';}}>{p.active?'Selecionar':'Indisponível'}</button></article>)}</div></section>}
- {plan&&<section className="panel"><h2>Checkout — {money(plan.priceCents)}</h2><form onSubmit={e=>{e.preventDefault();void run(async()=>{orderKey.current||=crypto.randomUUID();const order=await post('/api/orders',{consultationId:id,product:plan.code,email,key:orderKey.current});const url=new URL(order.url);if(url.protocol!=='https:'||!['www.mercadopago.com.br','mercadopago.com.br'].includes(url.hostname))throw Error('Checkout indisponível.');sessionStorage.setItem('placa_order',order.id);window.location.assign(url.href);});}}><input type="email" aria-label="E-mail" maxLength={254} required disabled={busy} value={email} onChange={e=>{setEmail(e.target.value);orderKey.current='';}}/><button disabled={busy}>Continuar para pagamento</button></form><p>O relatório será disponibilizado após a confirmação do pagamento.</p></section>}
- <footer><a href="/report/recover">Recuperar relatório</a></footer></main>;
+
+export default function Home() {
+  const [plate, setPlate] = useState('');
+  const [consultation, setConsultation] = useState<Extract<Consultation, { status: 'ready' }> | null>(null);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [plan, setPlan] = useState<Product | null>(null);
+  const [email, setEmail] = useState('');
+  const [busy, setBusy] = useState<'lookup' | 'checkout' | null>(null);
+  const [lookupMessage, setLookupMessage] = useState('');
+  const [checkoutError, setCheckoutError] = useState('');
+  const lookupKey = useRef('');
+  const orderKeys = useRef(new Map<string, string>());
+
+  async function consult(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy('lookup');
+    setLookupMessage('');
+    try {
+      lookupKey.current ||= crypto.randomUUID();
+      const result = await post<Consultation>(
+        '/api/consultations', { plate, key: lookupKey.current }, 'Consulta temporariamente indisponível.',
+      );
+      if (result.status !== 'ready') {
+        setLookupMessage('Consulta em processamento. Aguarde e tente novamente.');
+        return;
+      }
+      setConsultation(result);
+      try {
+        const response = await fetch('/api/products', { cache: 'no-store' });
+        if (!response.ok) throw Error();
+        const catalog: { products: Product[] } = await response.json();
+        const availableProducts = catalog.products.filter(({ code }) => code === 'complete' || code === 'provenance');
+        setProducts(availableProducts);
+        setPlan((previous) => availableProducts.find((product) => product.code === previous?.code && product.active) ?? null);
+      } catch {
+        setProducts([]);
+        setPlan(null);
+      }
+    } catch (error) {
+      setLookupMessage(error instanceof Error ? error.message : 'Consulta temporariamente indisponível.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function checkout(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!plan || !consultation) return;
+
+    setBusy('checkout');
+    setCheckoutError('');
+    try {
+      const normalizedEmail = email.trim();
+      const input = { consultationId: consultation.id, product: plan.code, email: normalizedEmail };
+      const fingerprint = JSON.stringify(input);
+      const key = orderKeys.current.get(fingerprint) ?? crypto.randomUUID();
+      orderKeys.current.set(fingerprint, key);
+      const order = await post<Checkout>('/api/orders', { ...input, key }, 'Checkout indisponível.');
+      if (typeof order.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(order.id)
+        || typeof order.url !== 'string' || !URL.canParse(order.url)) {
+        throw Error('Checkout indisponível.');
+      }
+      const url = new URL(order.url);
+      if (url.protocol !== 'https:' || url.username || url.password || url.port
+        || !['www.mercadopago.com.br', 'mercadopago.com.br'].includes(url.hostname)) {
+        throw Error('Checkout indisponível.');
+      }
+      sessionStorage.setItem('placa_order', order.id);
+      window.location.assign(url.href);
+    } catch (error) {
+      setCheckoutError(error instanceof Error ? error.message : 'Checkout indisponível.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <SiteShell>
+      <section className="relative overflow-hidden rounded-3xl bg-brand-900 px-6 py-10 text-white sm:px-12 sm:py-16 lg:px-16">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,#087f8377,transparent_65%)]" />
+        <div className="relative max-w-2xl space-y-6">
+          <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-6xl">Conheça o veículo antes de comprar</h1>
+          <p className="max-w-lg text-slate-200">
+            Consulte a placa para ver a identificação do veículo, a referência FIPE e os preços de anúncios comparáveis quando disponíveis.
+          </p>
+          <PlateForm
+            plate={plate} busy={busy !== null} lookingUp={busy === 'lookup'} onSubmit={consult}
+            onPlateChange={(normalized) => {
+              if (normalized === plate) return;
+              setPlate(normalized);
+              lookupKey.current = '';
+              setConsultation(null);
+              setProducts([]);
+              setPlan(null);
+              setLookupMessage('');
+              setCheckoutError('');
+            }}
+          />
+          <p role="status" className="text-sm text-slate-200 empty:hidden">
+            {busy === 'lookup' ? 'Consultando as informações disponíveis para esta placa.' : lookupMessage}
+          </p>
+        </div>
+      </section>
+
+      {consultation && <VehicleSummary vehicle={{ ...consultation.vehicle, market: consultation.market }} />}
+
+      {consultation && (
+        <section aria-labelledby="plans-heading" className="space-y-4">
+          <h2 id="plans-heading" className="text-2xl font-bold tracking-tight">Relatórios de histórico</h2>
+          {products.length ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              {products.map((product) => (
+                <Card key={product.code} className="flex flex-col items-start gap-3">
+                  <h3 className="text-lg font-bold">{plans[product.code].name}</h3>
+                  <p className="text-sm text-slate-600">{plans[product.code].description}</p>
+                  <p className="mt-auto pt-2 text-xl font-bold tabular-nums">{money(product.priceCents)}</p>
+                  <Button type="button" variant={plan?.code === product.code ? 'primary' : 'secondary'}
+                    disabled={!product.active || busy !== null} aria-pressed={plan?.code === product.code}
+                    onClick={() => { setPlan(product); setCheckoutError(''); }}>
+                    {product.active ? 'Selecionar ' + plans[product.code].name : 'Indisponível'}
+                  </Button>
+                </Card>
+              ))}
+            </div>
+          ) : <p className="text-sm text-slate-600">Os relatórios estão indisponíveis no momento.</p>}
+        </section>
+      )}
+
+      {plan && (
+        <Card aria-labelledby="checkout-heading" className="space-y-4">
+          <h2 id="checkout-heading" className="text-xl font-bold">{plans[plan.code].name} · {money(plan.priceCents)}</h2>
+          <p className="text-sm text-slate-600">O link do relatório será enviado por e-mail após a confirmação do pagamento e a geração do relatório.</p>
+          <form onSubmit={checkout} className="grid max-w-lg gap-2">
+            <label htmlFor="checkout-email" className="text-sm font-semibold">E-mail para receber o relatório</label>
+            <Input id="checkout-email" type="email" autoComplete="email" maxLength={254} required
+              disabled={busy !== null} value={email} onChange={(event) => {
+                setEmail(event.target.value);
+                setCheckoutError('');
+              }} />
+            <Button type="submit" disabled={busy !== null} className="mt-2 justify-self-start">
+              {busy === 'checkout' ? 'Abrindo pagamento…' : 'Continuar para pagamento'} <ArrowRight size={17} aria-hidden="true" />
+            </Button>
+          </form>
+          <p role="alert" className="text-sm text-red-800 empty:hidden">{checkoutError}</p>
+        </Card>
+      )}
+    </SiteShell>
+  );
 }

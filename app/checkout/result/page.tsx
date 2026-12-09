@@ -1,12 +1,77 @@
 'use client';
-import {useEffect,useState} from 'react';
-const labels:Record<string,string>={pending:'Aguardando confirmação do pagamento',paid:'Pagamento confirmado',processing:'Processando relatório',ready:'Relatório disponível',failed:'Pedido em revisão',refunded:'Pagamento estornado'};
-export default function CheckoutResult(){
- const [id,setId]=useState(''),[status,setStatus]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false);
- useEffect(()=>{setId(sessionStorage.getItem('placa_order')||'');},[]);
- async function refresh(){setBusy(true);setMessage('');try{
- const r=await fetch('/api/orders/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId:id}),cache:'no-store'});
- if(!r.ok)throw Error();const data=await r.json();setStatus(data.status);
- }catch{setMessage('Não foi possível consultar o pedido.');}finally{setBusy(false);}}
- return <main><h1>Acompanhe seu pedido</h1><p>O retorno do checkout não confirma o pagamento.</p><p>{id&&'Pedido: '+id}</p><p role="status">{labels[status]||'Consulte a situação do pedido.'} {message}</p><button disabled={!id||busy} onClick={()=>void refresh()}>Atualizar situação</button>{status==='ready'&&<p>Verifique seu e-mail ou <a href="/report/recover">solicite um novo link</a>.</p>}<p><a href="/">Voltar ao início</a></p></main>;
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { SiteShell } from '../../../components/layout/site-shell';
+import { Button } from '../../../components/ui/button';
+import { Card } from '../../../components/ui/card';
+
+const labels: Record<string, string> = {
+  pending: 'Aguardando confirmação do pagamento',
+  paid: 'Pagamento confirmado',
+  processing: 'Gerando relatório',
+  ready: 'Relatório disponível',
+  failed: 'Pedido em revisão',
+  refunded: 'Pagamento estornado',
+};
+
+export default function CheckoutResult() {
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const [status, setStatus] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    try {
+      setOrderId(sessionStorage.getItem('placa_order') ?? '');
+    } catch {
+      setOrderId('');
+    }
+  }, []);
+
+  async function refresh() {
+    setBusy(true);
+    setError('');
+    try {
+      const response = await fetch('/api/orders/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId }),
+        cache: 'no-store',
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      setStatus(data.status);
+    } catch {
+      setStatus('');
+      setError('Não foi possível consultar o pedido.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SiteShell compact>
+      <Card className="space-y-4">
+        <h1 className="text-3xl font-bold tracking-tight">Acompanhe seu pedido</h1>
+        {orderId && (
+          <dl>
+            <dt className="text-sm text-slate-600">Identificador do pedido</dt>
+            <dd className="break-all font-mono text-sm">{orderId}</dd>
+          </dl>
+        )}
+        <p role="status" className="font-semibold">
+          {orderId === null ? 'Carregando pedido…' : orderId
+            ? busy ? 'Atualizando situação…' : labels[status] ?? 'Atualize para consultar a situação do pedido.'
+            : 'Pedido indisponível nesta sessão.'}
+        </p>
+        {error && <p role="alert" className="text-sm text-red-800">{error}</p>}
+        {orderId && <Button type="button" disabled={busy} onClick={() => void refresh()}>Atualizar situação</Button>}
+        {status === 'ready' && <p className="text-slate-700">Confira o link enviado para seu e-mail.</p>}
+        {(status === 'ready' || orderId === '') && (
+          <Link href="/report/recover" className="block text-sm font-semibold text-brand-700 underline">Solicitar um novo link</Link>
+        )}
+      </Card>
+    </SiteShell>
+  );
 }
