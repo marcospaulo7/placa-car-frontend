@@ -1,5 +1,11 @@
 # Handoff — 2026-12-09
 
+## Tarefa 2 — validação simulada de ponta a ponta
+
+Os builds passaram e as suítes unitárias tiveram 31 testes aprovados no backend e 8 no frontend. Em processo local com frontend, backend e PostgreSQL temporário, as 12 migrações foram aplicadas. O fluxo confirmou bloqueio sem código, identificação privada, checkout sandbox, webhook assinado, mudança de pendente para pago, geração do relatório, entrega simulada, acesso por token e reenvio sem sessão. A resposta simulada confirmou alienação ativa e manteve sinistro indisponível.
+
+Placadata, Mercado Pago e Resend foram substituídos por respostas de teste. Qualquer destino de rede externo sem resposta simulada era rejeitado. Nenhuma transação real, consulta paga, envio real, mudança de configuração ou ação sobre o banco de produção ocorreu nesta rodada. A integração real segue pendente de configuração da conta sandbox, webhook, Resend e execução privada do worker com autorização do responsável.
+
 ## Publicação das integrações preparadas — 2026-12-09
 
 As branches de desenvolvimento foram publicadas por autorização do responsável. Railway confirmou status SUCCESS para backend `b0713a4` e frontend `565c1fc`, com checkout privado de procedência, worker e opção CredPro disponíveis no código. A Placadata continua responsável pelo piloto de identificação. A CredPro e os planos pagos seguem sem ativação comercial.
