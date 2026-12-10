@@ -3,7 +3,7 @@ import { SiteShell } from '../../components/layout/site-shell';
 import { Button } from '../../components/ui/button';
 import { VehicleSummary } from '../../features/consultations/vehicle-summary';
 import { exampleVehicle } from '../../features/consultations/example-vehicle';
-import { ReportEvidence } from '../../features/reports/report-evidence';
+import { ReportDocument } from '../../features/reports/report-document';
 
 export default function DemoPage() {
   return (
@@ -23,16 +23,15 @@ export default function DemoPage() {
         <p className="text-sm font-semibold text-brand-700">Consulta com valores ilustrativos</p>
         <VehicleSummary vehicle={exampleVehicle} />
       </div>
-      <section id="relatorio" aria-labelledby="example-report-heading" className="scroll-mt-4 space-y-4">
-        <h2 id="example-report-heading" className="text-2xl font-bold tracking-tight">Relatório de exemplo</h2>
+      <ReportDocument id="relatorio" title="Relatório de exemplo" demo report={{
+        vehicleIdentity: exampleVehicle,
+        auction: { status: 'found', details: { occurrenceCount: 1 } },
+        accident: { status: 'not_found' },
+        theft: { status: 'unavailable' },
+        restrictions: { status: 'unavailable' },
+      }}>
         <p className="text-slate-600">Os estados abaixo ilustram como o relatório apresenta registros e lacunas de cobertura.</p>
-        <ReportEvidence heading="h3" report={{
-          auction: { status: 'found', details: { occurrenceCount: 1 } },
-          accident: { status: 'not_found' },
-          theft: { status: 'unavailable' },
-          restrictions: { status: 'unavailable' },
-        }} />
-      </section>
+      </ReportDocument>
     </SiteShell>
   );
 }

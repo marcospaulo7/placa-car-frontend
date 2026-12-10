@@ -5,17 +5,12 @@ import Link from 'next/link';
 import { SiteShell } from '../../components/layout/site-shell';
 import { Card } from '../../components/ui/card';
 
-import { ReportEvidence, type ReportEvidenceData } from '../../features/reports/report-evidence';
-import { VehicleSummary, type Vehicle } from '../../features/consultations/vehicle-summary';
-
-type Report = ReportEvidenceData & {
-  vehicleDetails?: Pick<Vehicle, 'plate' | 'make' | 'model' | 'year' | 'fipe' | 'technical'>;
-};
+import { ReportDocument, type ReportData } from '../../features/reports/report-document';
 
 export default function ReportPage() {
-  const [result, setResult] = useState<Report | null>(null);
+  const [result, setResult] = useState<ReportData | null>(null);
   const [error, setError] = useState('');
-  const request = useRef<Promise<Report> | null>(null);
+  const request = useRef<Promise<ReportData> | null>(null);
 
   useEffect(() => {
     if (!request.current) {
@@ -51,18 +46,16 @@ export default function ReportPage() {
 
   return (
     <SiteShell compact>
-      <h1 className="text-3xl font-bold tracking-tight">Relatório privado</h1>
+      {!result && <h1 className="text-3xl font-bold tracking-tight">Relatório privado</h1>}
       {error ? (
         <Card className="space-y-3">
           <p role="alert">{error}</p>
           <Link href="/report/recover" className="font-semibold text-brand-700 underline">Recuperar acesso</Link>
         </Card>
       ) : result ? (
-        <>
+        <ReportDocument title="Relatório privado" heading="h1" report={result} details>
           <p className="text-slate-600">Os resultados refletem as fontes consultadas. Podem existir ocorrências fora da cobertura dessas fontes.</p>
-          {result.vehicleDetails && <VehicleSummary vehicle={result.vehicleDetails} scope="report" />}
-          <ReportEvidence report={result} />
-        </>
+        </ReportDocument>
       ) : <Card><p role="status">Carregando relatório…</p></Card>}
     </SiteShell>
   );

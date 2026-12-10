@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
 import { money, VehicleSummary, type Vehicle } from '../consultations/vehicle-summary';
-import { ReportEvidence, type ReportEvidenceData } from './report-evidence';
+import { ReportDocument, type ReportData } from './report-document';
 
 type Plan = { code: 'provenance' | 'complete'; name: string; priceCents: number };
 type State =
@@ -13,7 +13,7 @@ type State =
   | { step: 'choose'; vehicle: Vehicle; plans: Plan[]; consultationToken: string }
   | { step: 'checkout'; plan: Plan; orderToken: string }
   | { step: 'ready'; recoveryCode: string }
-  | { step: 'report'; plan: Plan; report: ReportEvidenceData & { vehicleDetails?: Vehicle } };
+  | { step: 'report'; plan: Plan; report: ReportData };
 
 export function DemoJourney() {
   const [state, setState] = useState<State>({ step: 'start' });
@@ -103,13 +103,13 @@ export function DemoJourney() {
           </Card>
         )}
         {state.step === 'report' && (
-          <div className="space-y-4">
-            <h3 className="text-xl font-bold">{state.plan.name} · relatório fictício</h3>
-            {state.report.vehicleDetails && (
-              <VehicleSummary vehicle={state.report.vehicleDetails} scope={state.plan.code === 'complete' ? 'report' : 'identity'} />
-            )}
-            <ReportEvidence heading="h3" report={state.report} />
-          </div>
+          <ReportDocument
+            title={state.plan.name}
+            heading="h3"
+            report={state.report}
+            demo
+            details={state.plan.code === 'complete'}
+          />
         )}
       </div>
       <p role="status" className="text-sm text-slate-600 empty:sr-only">{busy && 'Processando etapa da demonstração.'}</p>

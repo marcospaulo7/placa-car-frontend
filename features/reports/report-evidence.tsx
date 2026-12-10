@@ -45,7 +45,7 @@ function sourceLabel(source?: string) {
   if (source === 'credpro') return 'CredPro';
 }
 
-export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: ReportEvidenceData; heading?: 'h2' | 'h3' }) {
+export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: ReportEvidenceData; heading?: 'h2' | 'h3' | 'h4' }) {
   const counts = { found: 0, not_found: 0, unavailable: 0 };
   const includedSections = report.recall ? [...sections, ['recall', 'Recall'] as const] : sections;
   const categories = includedSections.map(([key, label]) => {

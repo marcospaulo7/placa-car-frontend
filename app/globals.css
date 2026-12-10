@@ -33,3 +33,37 @@
     repeating-linear-gradient(115deg, transparent 0 43px, #ffffff0b 44px 45px);
   content: "";
 }
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body:has([data-print-selected]) :not([data-print-selected], [data-print-selected] *, :has([data-print-selected])),
+  [data-print-selected] [data-print-hide] {
+    display: none !important;
+  }
+
+  body:has([data-print-selected]),
+  body:has([data-print-selected]) :has([data-print-selected]),
+  [data-print-selected],
+  [data-print-selected] * {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: black !important;
+  }
+
+  body:has([data-print-selected]) :has([data-print-selected]) {
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  [data-print-selected] :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  [data-print-selected] dl > div {
+    break-inside: avoid;
+  }
+}
