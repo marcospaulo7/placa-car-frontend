@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultado · Placa Car</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0B2540;background:#F4F6F8}
+.h{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1;margin:0}
+.card{background:#fff;border:1px solid #D5DDE5;border-radius:14px;padding:16px;box-sizing:border-box}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;box-sizing:border-box;padding:0 16px;text-align:center;cursor:pointer}
+.p{background:#0E6B6B;color:#fff;border:0}.s{background:#fff;border:2px solid #0B2540;color:#0B2540}.y{background:#F2B705;color:#0B2540;border:0}
+.m{color:#4A5A6A;font-size:14px;line-height:1.4;margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;line-height:1.3}
+.f{background:#FFF1D6;color:#7A3E00}.n{background:#DDF0EC;color:#0A4F4F}.u{background:#E9ECEF;color:#3D4B59}
+.pl{border:3px solid #0B2540;border-radius:10px;background:#fff;overflow:hidden}
+.pl b{display:block;background:#1D4E9E;color:#fff;font-size:11px;letter-spacing:2px;text-align:center;padding:3px 0}
+.pl span,.pl input{display:block;width:100%;border:0;box-sizing:border-box;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;letter-spacing:4px;padding:6px 0 4px;color:#0B2540;background:#fff;outline:0}
+a{color:#0E6B6B}
+</style>
+</head>
+<body>
+<div style="width:100%;max-width:390px;margin:0 auto;min-height:100vh;background:#F4F6F8">
+<div style="background:#0B2540;color:#fff;padding:0 16px;height:56px;display:flex;align-items:center;justify-content:space-between"><span class="h" style="font-size:24px;letter-spacing:1px">PLACA CAR</span><a href="minhas-consultas.html" style="color:#fff;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center">← Minhas consultas</a></div>
+<div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<h1 class="h" style="font-size:36px">Resultado da consulta</h1>
+<div class="card" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><b>Consulta básica</b><span class="chip u">Dados fictícios</span></div>
+<div class="pl"><b>BRASIL</b><span>ABC1D23</span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><div><p class="m">Marca</p><b>Fiat</b></div><div><p class="m">Modelo</p><b>Argo</b></div><div><p class="m">Ano-modelo</p><b>2021</b></div></div></div>
+<h2 class="h" style="font-size:26px;margin-top:6px">O que a Procedência acrescenta</h2>
+<p class="m">Amostra ilustrativa. Cada categoria mostra o que a fonte consultada devolveu.</p>
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;flex-direction:column;gap:4px"><b>Leilão</b><span class="chip n"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Nenhum registro encontrado na fonte consultada</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><b>Sinistro</b><span class="chip f"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 11h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Registro encontrado</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><b>Roubo ou furto</b><span class="chip n"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Nenhum registro encontrado na fonte consultada</span></div>
+<div style="display:flex;flex-direction:column;gap:4px"><b>Restrições</b><span class="chip u"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Informação indisponível</span></div></div>
+<a class="btn p" href="#">Comprar Procedência por R$ 11,00</a>
+<p class="m" style="margin-top:-4px">R$ 12,90 menos os R$ 1,90 já pagos por esta placa.</p>
+<a class="btn s" href="#">Imprimir ou salvar PDF</a>
+</div></div>
+</body>
+</html>

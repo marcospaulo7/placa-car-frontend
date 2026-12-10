@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Início desktop · Placa Car</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#0B2540;background:#F4F6F8}
+.h{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1;margin:0}
+.card{background:#fff;border:1px solid #D5DDE5;border-radius:14px;padding:16px;box-sizing:border-box}
+.btn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;font-weight:700;font-size:16px;text-decoration:none;box-sizing:border-box;padding:0 16px;text-align:center;cursor:pointer}
+.p{background:#0E6B6B;color:#fff;border:0}.s{background:#fff;border:2px solid #0B2540;color:#0B2540}.y{background:#F2B705;color:#0B2540;border:0}
+.m{color:#4A5A6A;font-size:14px;line-height:1.4;margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;line-height:1.3}
+.f{background:#FFF1D6;color:#7A3E00}.n{background:#DDF0EC;color:#0A4F4F}.u{background:#E9ECEF;color:#3D4B59}
+.pl{border:3px solid #0B2540;border-radius:10px;background:#fff;overflow:hidden}
+.pl b{display:block;background:#1D4E9E;color:#fff;font-size:11px;letter-spacing:2px;text-align:center;padding:3px 0}
+.pl span,.pl input{display:block;width:100%;border:0;box-sizing:border-box;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:44px;letter-spacing:4px;padding:6px 0 4px;color:#0B2540;background:#fff;outline:0}
+a{color:#0E6B6B}
+</style>
+</head>
+<body>
+<div style="min-height:860px;background:#F4F6F8">
+<div style="background:#0B2540;color:#fff;padding:0 48px;height:64px;display:flex;align-items:center;justify-content:space-between"><span class="h" style="font-size:28px;letter-spacing:1px">PLACA CAR</span><a href="desktop-relatorio.html" style="color:#fff;font-weight:600">Minhas consultas</a></div>
+<div style="max-width:1200px;margin:0 auto;padding:48px;display:flex;flex-wrap:wrap;gap:40px;align-items:center">
+<div style="flex:1 1 480px;display:flex;flex-direction:column;gap:20px;min-width:0">
+<h1 class="h" style="font-size:72px">Vai comprar um usado? Comece pela placa.</h1>
+<p style="margin:0;font-size:18px;line-height:1.5;color:#2C3E50">Veja o que dá para descobrir, quanto custa e como você recebe, antes de pagar.</p>
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch"><div class="pl" style="flex:1 1 280px"><b>BRASIL</b><input aria-label="Placa do veículo" value="ABC1D23"></div><a class="btn p" href="desktop-relatorio.html" style="flex:0 0 auto;min-height:72px;padding:0 28px">Consultar por R$ 1,90</a></div>
+<a href="desktop-relatorio.html" style="font-weight:600;min-height:44px;display:flex;align-items:center">Ver demonstração gratuita · dados fictícios</a>
+</div>
+<div style="flex:1 1 420px;min-width:0;background:#0B2540;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px;color:#fff">
+<div style="display:flex;justify-content:space-between;align-items:center"><b>Exemplo de resultado</b><span class="chip u">Demonstração</span></div>
+<div style="background:#fff;color:#0B2540;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px">
+<b>Fiat Argo · ABC1D23 · 2021</b>
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Leilão</span><span class="chip n"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Nenhum registro encontrado na fonte consultada</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Sinistro</span><span class="chip f"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2l6.5 11h-13z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg> Registro encontrado</span></div>
+<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Restrições</span><span class="chip u"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Informação indisponível</span></div></div></div>
+</div>
+<div style="max-width:1200px;margin:0 auto;padding:0 48px 48px;display:flex;flex-wrap:wrap;gap:16px">
+<div class="card" style="flex:1 1 260px"><b>Consulta básica · R$ 1,90</b><p class="m">Placa, marca, modelo e ano-modelo.</p></div>
+<div class="card" style="flex:1 1 260px"><b>Procedência · R$ 12,90</b><p class="m">Leilão, sinistro, roubo ou furto e restrições, conforme a cobertura. O valor da Básica é abatido.</p></div>
+<div class="card" style="flex:1 1 260px"><b>Completo · R$ 29,90</b><p class="m">Procedência mais ficha técnica e histórico FIPE da versão.</p></div>
+<div class="card" style="flex:1 1 260px;background:#E7EEF5"><b>Sem conta, sem e-mail</b><p class="m">Pague no Mercado Pago, guarde o código de recuperação e acompanhe pelo celular.</p></div>
+</div></div>
+</body>
+</html>
