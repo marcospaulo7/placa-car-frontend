@@ -21,12 +21,11 @@ export type ReportData = ReportEvidenceData & {
 const sourceNames = { placadata: 'Placadata', credpro: 'CredPro' };
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' });
 
-export function ReportDocument({ id, title, heading: Heading = 'h2', report, demo, details, evidence = true, children }: {
+export function ReportDocument({ id, title, heading: Heading = 'h2', report, details, evidence = true, children }: {
   id?: string;
   title: string;
   heading?: 'h1' | 'h2' | 'h3';
   report: ReportData;
-  demo?: boolean;
   details?: boolean;
   evidence?: boolean;
   children?: ReactNode;
@@ -51,7 +50,7 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, dem
     <section ref={section} id={id} aria-labelledby={headingId} className="scroll-mt-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-brand-700">{demo ? 'Placa Car · Dados fictícios' : 'Placa Car'}</p>
+          <p className="text-sm font-semibold text-brand-700">Placa Car</p>
           <Heading id={headingId} className="text-2xl font-bold tracking-tight">{title}</Heading>
         </div>
         <div data-print-hide>

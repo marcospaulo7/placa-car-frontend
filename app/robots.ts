@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
   const origin = publicIndexingOrigin();
   if (!origin) return { rules: { userAgent: '*', disallow: '/' } };
   return {
-    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/report', '/checkout', '/demo', '/minhas-consultas'] },
+    rules: { userAgent: '*', allow: '/', disallow: ['/api/', '/report', '/checkout', '/minhas-consultas'] },
     sitemap: new URL('/sitemap.xml', origin).href,
   };
 }

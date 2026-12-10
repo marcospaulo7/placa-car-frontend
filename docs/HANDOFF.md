@@ -1,5 +1,9 @@
 # Handoff — 2026-12-09
 
+## Remoção da simulação pública — 2026-12-10
+
+As páginas e APIs de demonstração foram removidas. A página inicial e os componentes de checkout, acompanhamento e resultado usam o fluxo produtivo. Os pedidos existentes seguem nas rotas de acompanhamento e acesso. A Básica é a única oferta ativa. A migração de dados e as flags de venda não foram alteradas nesta etapa. Nenhuma compra, consulta paga ou recarga foi realizada.
+
 ## Página inicial alinhada à referência — 2026-12-10
 
 A página inicial usa fundo claro, entrada de placa ao lado da ação no desktop, exemplo ilustrativo num painel azul e cartões de planos abaixo. O formulário reutiliza o checkout avulso e a consulta pública existente enquanto a venda está fechada. Os valores dos cartões vêm do catálogo do backend e os planos inativos aparecem como Em breve. O exemplo veicular na página é identificado como demonstração.

@@ -7,7 +7,6 @@ import { Button } from '../../components/ui/button';
 import { PlateInput, VehiclePlate } from '../../components/ui/vehicle-plate';
 import { Input } from '../../components/ui/input';
 import { money } from './vehicle-summary';
-import { exampleVehicle } from './example-vehicle';
 import { ReportDocument, type ReportData } from '../reports/report-document';
 
 const names = { basic: 'Consulta básica', provenance: 'Procedência', complete: 'Completo' };
@@ -17,12 +16,6 @@ type Plan = { code: Product; priceCents: number };
 type Order = {
   id: string; plate: string; product: Product; status: string; createdAt: string; priceCents: number;
   report?: ReportData; generation?: string; canBuyAgain?: boolean; checkoutLink?: string;
-};
-const demoCode = 'DEMONSTRACAO-SEM-PAGAMENTO';
-const demoOrder: Order = {
-  id: 'demo', plate: exampleVehicle.plate, product: 'basic', status: 'ready',
-  createdAt: '2026-12-10', priceCents: 190,
-  report: { vehicleIdentity: exampleVehicle },
 };
 type Checkout = { id: string; code: string; url: string; priceCents: number };
 type ConfirmedOrder = Checkout & { plate: string; product: Product };
@@ -51,21 +44,20 @@ function statusLabel(order: Order) {
   return 'Em processamento';
 }
 
-export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = false, onDemoOrder, inline = false }: {
+export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline = false }: {
   fallback?: React.ReactNode; offer?: Offer; fixedPlate?: string; paidCents?: number;
-  demo?: boolean; onDemoOrder?: (order: Order) => void; inline?: boolean;
+  inline?: boolean;
 }) {
   const [paidMode, setPaidMode] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<Product>();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const demoSelection = useRef<Order | null>(null);
   const [checkout, setCheckout] = useState<ConfirmedOrder | null>(null);
   const attempt = useRef({ fingerprint: '', key: '' });
   useEffect(() => {
     const abort = new AbortController();
-    fetch(demo ? '/api/products' : '/api/guest-orders', { cache: 'no-store', signal: abort.signal })
+    fetch('/api/guest-orders', { cache: 'no-store', signal: abort.signal })
       .then(async response => {
         if (!response.ok) throw Error();
         const { products, paidMode } = await response.json();
@@ -75,7 +67,7 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = 
       })
       .catch(() => { if (!abort.signal.aborted) { setPlans([]); setMessage('Catálogo temporariamente indisponível.'); } });
     return () => abort.abort();
-  }, [offer?.kind, demo]);
+  }, [offer?.kind]);
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,14 +76,6 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = 
     const product = String(fields.get('product') ?? '');
     if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(plate)) {
       setMessage('Confira o formato da placa. Exemplo ABC1D23.');
-      return;
-    }
-    if (demo) {
-      const plan = plans?.find(item => item.code === product);
-      if (!plan) return;
-      const priceCents = offer?.kind === 'new' ? Math.round(plan.priceCents * 88 / 100) : plan.priceCents - (paidCents ?? 0);
-      demoSelection.current = { ...demoOrder, product: plan.code, priceCents };
-      setCheckout({ id: 'demo', code: demoCode, priceCents, url: '', plate, product: plan.code });
       return;
     }
     if (busy) return;
@@ -130,16 +114,12 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = 
           try { await navigator.clipboard.writeText(checkout.code); setMessage('Código copiado.'); }
           catch { setMessage('Selecione o código e copie manualmente.'); }
         }}>Copiar código</Button>
-        {demo ? <Button onClick={() => {
-          if (demoSelection.current) onDemoOrder?.(demoSelection.current);
-        }}>Simular pagamento de {money(checkout.priceCents)}</Button> : <>
-          <Button variant="secondary" onClick={async () => {
-            try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setMessage('Link de acompanhamento copiado.'); }
-            catch { setMessage('Abra o acompanhamento e copie o endereço do navegador.'); }
-          }}>Copiar link</Button>
-          <Button asChild variant="secondary"><Link href={path}>Acompanhar pedido</Link></Button>
-          <Button asChild><a href={checkout.url}>Pagar no Mercado Pago</a></Button>
-        </>}
+        <Button variant="secondary" onClick={async () => {
+          try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setMessage('Link de acompanhamento copiado.'); }
+          catch { setMessage('Abra o acompanhamento e copie o endereço do navegador.'); }
+        }}>Copiar link</Button>
+        <Button asChild variant="secondary"><Link href={path}>Acompanhar pedido</Link></Button>
+        <Button asChild><a href={checkout.url}>Pagar no Mercado Pago</a></Button>
       </div>
       <Button variant="ghost" onClick={() => { setCheckout(null); setMessage(''); }}>Voltar à escolha da placa</Button>
       <p role="status" className="empty:sr-only">{message}</p>
@@ -157,7 +137,7 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = 
       <div className="grid gap-1.5">
         <label htmlFor={fixedPlate ? 'upgrade-plate' : 'guest-plate'} className={inline ? "sr-only" : "font-semibold"}>Placa</label>
         <PlateInput wide={inline} id={fixedPlate ? 'upgrade-plate' : 'guest-plate'} name="plate"
-          defaultValue={fixedPlate ?? (demo ? exampleVehicle.plate : undefined)} readOnly={Boolean(fixedPlate)}
+          defaultValue={fixedPlate} readOnly={Boolean(fixedPlate)}
           required maxLength={12} placeholder="ABC1D23" autoComplete="off" autoCapitalize="characters" />
       </div>
       <div className={inline ? (plans.length === 1 ? "contents" : "sm:order-3 sm:col-span-full") : "grid gap-2"}>
@@ -177,16 +157,15 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = 
   </Card>;
 }
 
-export function GuestHistory({ initialOrder, previewOrder }: { initialOrder?: string; previewOrder?: Order }) {
-  const [orders, setOrders] = useState<Order[]>(previewOrder ? [previewOrder] : []);
-  const [selected, setSelected] = useState<Order | null>(previewOrder ?? null);
+export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [selected, setSelected] = useState<Order | null>(null);
   const [purchase, setPurchase] = useState<'new' | 'upgrade'>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const recoveryCode = useRef<string | null>(null);
 
   useEffect(() => {
-    if (previewOrder) return;
     let active = true;
     async function load() {
       try {
@@ -203,16 +182,9 @@ export function GuestHistory({ initialOrder, previewOrder }: { initialOrder?: st
     }
     void load();
     return () => { active = false; };
-  }, [initialOrder, previewOrder]);
+  }, [initialOrder]);
 
   async function open(input: { orderId: string } | { code: string }) {
-    if (previewOrder) {
-      const match = 'code' in input ? input.code === demoCode : orders.some(order => order.id === input.orderId);
-      setSelected(match ? previewOrder : null);
-      setPurchase(undefined);
-      setMessage(match ? '' : 'Use o código exibido nesta demonstração.');
-      return;
-    }
     if (busy) return;
     setBusy(true);
     recoveryCode.current = 'code' in input ? input.code : null;
@@ -247,9 +219,9 @@ export function GuestHistory({ initialOrder, previewOrder }: { initialOrder?: st
       </ul> : <p>Nenhuma consulta disponível neste navegador.</p>}
       {orders.length > 0 && <Button variant="secondary" disabled={busy} onClick={async () => {
         try {
-          if (!previewOrder) await post({ action: 'forget' });
+          await post({ action: 'forget' });
           setSelected(null); setOrders([]); setPurchase(undefined); setMessage('Acesso removido deste navegador.');
-          if (!previewOrder) window.history.replaceState(null, '', '/minhas-consultas');
+          window.history.replaceState(null, '', '/minhas-consultas');
         } catch (error) { setMessage((error as Error).message); }
       }}>Remover acesso deste navegador</Button>}
     </Card>
@@ -270,7 +242,7 @@ export function GuestHistory({ initialOrder, previewOrder }: { initialOrder?: st
       <p>{statusLabel(selected)}</p>
       {selected.checkoutLink && <Button asChild><a href={selected.checkoutLink}>Voltar ao pagamento</a></Button>}
       {selected.report
-        ? <ReportDocument title="Resultado" report={selected.report} demo={Boolean(previewOrder)} details evidence={selected.product !== 'basic'}>
+        ? <ReportDocument title="Resultado" report={selected.report} details evidence={selected.product !== 'basic'}>
             {!selected.report.vehicleIdentity && !selected.report.vehicleDetails && <p>Placa consultada {selected.plate}</p>}
           </ReportDocument>
         : !['failed', 'refunded'].includes(selected.status) && <Button disabled={busy} variant="secondary" onClick={() => void open(recoveryCode.current
@@ -279,16 +251,9 @@ export function GuestHistory({ initialOrder, previewOrder }: { initialOrder?: st
         <Button onClick={() => setPurchase('new')}>Consultar outra placa com 12% de desconto</Button>
         {selected.product === 'basic' && <Button variant="secondary" onClick={() => setPurchase('upgrade')}>Comprar Procedência com abatimento</Button>}
       </div>}
-      {purchase && <GuestOrderForm key={selected.id + purchase} demo={Boolean(previewOrder)} onDemoOrder={order => { setSelected(order); setPurchase(undefined); }} offer={{ kind: purchase, orderId: selected.id }}
+      {purchase && <GuestOrderForm key={selected.id + purchase} offer={{ kind: purchase, orderId: selected.id }}
         fixedPlate={purchase === 'upgrade' ? selected.plate : undefined}
         paidCents={purchase === 'upgrade' ? selected.priceCents : undefined} />}
     </Card>}
   </>;
-}
-
-export function GuestCheckoutDemo() {
-  const [order, setOrder] = useState<Order | null>(null);
-  return order
-    ? <GuestHistory previewOrder={order} />
-    : <GuestOrderForm demo onDemoOrder={result => setOrder({ ...result, canBuyAgain: true })} />;
 }

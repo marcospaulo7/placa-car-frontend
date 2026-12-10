@@ -16,6 +16,8 @@ Release inicial implantado no Railway em 2026-12-09, com demonstração usada en
 
 ## Consulta avulsa sem e-mail
 
+O produto público usa o fluxo real. As rotas de demonstração e simulação foram removidas.
+
 | Item | Status | Ação restante |
 |---|---|---|
 | Design mobile e desktop do protótipo | Implementado | Identidade visual aplicada à página inicial, pedido, histórico e resultado. Conferência visual manual pendente. |

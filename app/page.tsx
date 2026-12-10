@@ -1,5 +1,3 @@
-import Link from 'next/link';
-import { Check, Minus, TriangleAlert } from 'lucide-react';
 import { SiteShell } from '../components/layout/site-shell';
 import { Card } from '../components/ui/card';
 import { GuestOrderForm } from '../features/consultations/guest-orders';
@@ -10,12 +8,6 @@ const offers = [
   { code: 'basic', name: 'Consulta básica', text: 'Placa, marca, modelo e ano-modelo.' },
   { code: 'provenance', name: 'Procedência', text: 'Leilão, sinistro, roubo ou furto e restrições, conforme a cobertura. O valor pago pela Básica pode ser abatido.' },
   { code: 'complete', name: 'Completo', text: 'Procedência mais ficha técnica e histórico FIPE quando disponíveis para a versão.' },
-];
-
-const example = [
-  { label: 'Leilão', status: 'Nenhum registro encontrado na fonte consultada', icon: Check, color: 'bg-teal-50 text-teal-950' },
-  { label: 'Sinistro', status: 'Registro encontrado', icon: TriangleAlert, color: 'bg-amber-100 text-amber-950' },
-  { label: 'Restrições', status: 'Informação indisponível', icon: Minus, color: 'bg-slate-100 text-slate-700' },
 ];
 
 async function catalog(): Promise<{ code: string; priceCents: number; active: boolean }[]> {
@@ -43,30 +35,7 @@ export default async function Home() {
         </h1>
         <p className="text-base leading-relaxed sm:text-lg">Veja o que dá para descobrir, quanto custa e como você recebe, antes de pagar.</p>
         <GuestOrderForm inline fallback={<OwnerLookupForm publicLookup inline />} />
-        <Link href="/demo/consulta" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-700 underline underline-offset-2 sm:text-base">
-          Ver demonstração gratuita · dados fictícios
-        </Link>
       </section>
-
-      <figure aria-labelledby="report-example" className="space-y-3 rounded-2xl bg-brand-900 p-4 text-white sm:p-6">
-        <figcaption id="report-example" className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-bold">Exemplo de resultado</span>
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Demonstração</span>
-        </figcaption>
-        <div className="space-y-2 rounded-xl bg-white p-4 text-brand-900">
-          <p className="font-bold">Fiat Argo · ABC1D23 · 2021</p>
-          <dl className="space-y-2">
-            {example.map(({ label, status, icon: Icon, color }) => (
-              <div key={label} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                <dt>{label}</dt>
-                <dd className={'inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold sm:text-sm ' + color}>
-                  <Icon size={14} className="shrink-0" aria-hidden="true" />{status}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </figure>
 
       <section aria-label="Opções de consulta" className="space-y-4 pt-3">
         <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
