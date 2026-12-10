@@ -18,6 +18,7 @@ Release inicial implantado no Railway em 2026-12-09, com demonstração usada en
 
 | Item | Status | Ação restante |
 |---|---|---|
+| Prévia navegável da consulta avulsa | Implementado | Disponível em `/demo/consulta` com dados fictícios. |
 | Pedido sem conta, acompanhamento e histórico por navegador | Implementado | Conferir no fluxo publicado antes da liberação comercial. Prazo de 30 dias contado da criação do pedido. |
 | Recuperação por código | Implementado | Código exibido antes do pagamento. Abre somente o pedido correspondente e não vincula o navegador. Sem recuperação manual nesta versão. |
 | Básica de R$ 1,90, descontos e upgrade | Implementado | Definir teto diário e ativar o produto e o checkout com autorização. Preço gravado no pedido a partir de `products.price_cents`. |

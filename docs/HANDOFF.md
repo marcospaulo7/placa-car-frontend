@@ -1,5 +1,11 @@
 # Handoff — 2026-12-09
 
+## Prévia da consulta avulsa — 2026-12-10
+
+A rota `/demo/consulta` usa os componentes do novo checkout e do acompanhamento. As opções e preços vêm do catálogo público. A criação de pedido, o código e a confirmação são fictícios e mantidos no navegador, sem chamar o checkout real, a Placadata ou o Resend. A entrada também está disponível em `/demo`.
+
+`npm run build` e `git diff --check` passaram. O checkout real continua condicionado à configuração do webhook, ao agendador privado do worker e ao teto diário da Placadata.
+
 ## Consulta avulsa sem e-mail — 2026-12-10
 
 Backend `b850c52` e frontend `2922866` implantados no Railway com status SUCCESS. O catálogo público confirmou Básica de 190 centavos inativa e checkout fechado. A página `/minhas-consultas` respondeu HTTP 200. A consulta pública gratuita anterior continua disponível até a ativação autorizada do novo fluxo.

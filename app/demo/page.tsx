@@ -14,7 +14,8 @@ export default function DemoPage() {
           Explore uma consulta e um relatório com dados fictícios. Você pode navegar sem informar placa, enviar e-mail ou realizar pagamento.
         </p>
         <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
-          <Button asChild><a href="#fluxo">Experimentar o fluxo completo</a></Button>
+          <Button asChild><a href="/demo/consulta">Ver a nova consulta</a></Button>
+          <Button asChild variant="secondary"><a href="#fluxo">Experimentar o fluxo completo</a></Button>
           <Button asChild variant="secondary"><a href="#relatorio">Ver relatório de exemplo</a></Button>
         </div>
       </section>
