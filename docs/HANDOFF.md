@@ -1,5 +1,9 @@
 # Handoff — 2026-12-09
 
+## Decisões sobre o novo fluxo — 2026-12-10
+
+Prévia gratuita com custo zero, Procedência pago e remetente ativo no Resend informado pelo responsável. A revisão dos documentos encontrou apenas identificação Placadata tarifada. Falta identificar o fornecedor gratuito e confirmar termos e franquia antes de implementar o adaptador. Sem alterações no runtime, envio, deploy ou consumo de créditos.
+
 ## Remodelação implementada em branch isolada — 2026-12-10
 
 Plano em `docs/UX_REDESIGN.md`. Backend e frontend integram prévia de identificação sob orçamento, OTP e sessão de e-mail, checkout pelo proprietário verificado e histórico com compatibilidade dos pedidos antigos. Branch `feature/ux-redesign`, sem deploy e com as flags novas desativadas por padrão. Falta confirmar remetente, subcota e valor comercial da oferta de desbloqueio antes da abertura. Backend `f210059`. Build estático, TypeScript e `git diff --check` passaram no frontend. Sem validação funcional, teste com dados reais, pagamento ou envio de e-mail.
