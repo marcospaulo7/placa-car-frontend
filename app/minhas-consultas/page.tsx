@@ -10,7 +10,7 @@ export default async function MyConsultations({ searchParams }: {
   const { pedido } = await searchParams;
   return <SiteShell compact>
     <h1 className="text-3xl font-bold tracking-tight">Minhas consultas</h1>
-    <p>Consulte os pedidos criados nos últimos 30 dias neste navegador ou use o código que você salvou.</p>
+    <p>Acompanhe seus pedidos e abra resultados disponíveis. Para consultas anteriores, use o código de recuperação que você salvou.</p>
     <GuestHistory initialOrder={typeof pedido === 'string' ? pedido : undefined} />
   </SiteShell>;
 }

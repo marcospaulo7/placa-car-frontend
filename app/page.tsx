@@ -49,8 +49,8 @@ export default async function Home() {
           })}
         </div>
         <Card className="border-slate-200 bg-[#e7eef4] p-4">
-          <h2 className="font-bold">Sem conta, sem e-mail</h2>
-          <p className="text-sm text-slate-600">No fluxo pago, guarde o código de recuperação e acompanhe a consulta pelo celular.</p>
+          <h2 className="font-bold">Acompanhe em Minhas consultas</h2>
+          <p className="text-sm text-slate-600">Veja o andamento e abra o resultado da consulta. Pedidos anteriores podem ser abertos pelo código de recuperação.</p>
         </Card>
       </section>
     </SiteShell>

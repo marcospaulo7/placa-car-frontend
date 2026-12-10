@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
+import { emailCookie, sessionPattern } from '../../../lib/server/browser-session';
 import { isTrustedOrigin } from '../../../lib/server/request-origin';
 import { readSmallJson } from '../../../lib/server/request-body';
 
@@ -30,8 +31,11 @@ async function forward(request?: Request) {
         httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 30 * 86400,
       });
     }
+    const emailSession = jar.get(emailCookie)?.value;
     const response = await fetch(url, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-placa-session': session },
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-placa-session': session,
+        ...(emailSession && sessionPattern.test(emailSession) ? { 'x-placa-email-session': emailSession } : {}),
+      },
       body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
     });
     return Response.json(await response.json(), { headers, status: response.status });
