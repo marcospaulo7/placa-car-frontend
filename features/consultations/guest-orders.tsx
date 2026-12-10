@@ -34,6 +34,10 @@ async function post<T>(body: object): Promise<T> {
   if (!response.ok) {
     if (response.status === 404) throw Error('Consulta não encontrada ou expirada.');
     if (response.status === 429) throw Error('Muitas tentativas. Aguarde um minuto.');
+    const reason = await response.json().catch(() => null);
+    if (reason?.code === 'GUEST_CAPACITY_UNAVAILABLE') {
+      throw Error('O limite de consultas foi atingido. Tente mais tarde. Nenhum pagamento foi iniciado.');
+    }
     throw Error('Não foi possível continuar. Confira os dados e tente novamente.');
   }
   return response.json();
