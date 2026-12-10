@@ -105,7 +105,7 @@ export function VehicleSummary({ vehicle, headingRef, scope = 'full' }: {
             <h3 className="flex items-center gap-2 font-bold">
               <TrendingUp size={18} className="text-brand-700" aria-hidden="true" /> Preços anunciados
             </h3>
-            {market?.status === 'available' ? (
+            {market?.status === 'available' && Number.isSafeInteger(market.sampleSize) && market.sampleSize >= 5 ? (
               <>
                 <p className="text-xl font-bold tabular-nums">{money(market.medianCents)}</p>
                 <p className="text-sm text-slate-600">Mediana de {market.sampleSize} anúncios comparáveis</p>

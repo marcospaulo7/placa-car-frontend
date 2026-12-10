@@ -65,7 +65,7 @@ export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boole
       } else if (!response.ok) {
         setView({ kind: 'error', message: commercialResponseError('lookup', response.status, result).message });
       } else if (result.status === 'ready' && result.vehicle && typeof result.id === 'string') {
-        setView({ kind: 'ready', vehicle: result.vehicle, consultationId: result.id });
+        setView({ kind: 'ready', vehicle: { ...result.vehicle, market: !publicLookup ? result.market : undefined }, consultationId: result.id });
       } else if (result.status === 'pending') {
         setView({ kind: 'pending' });
       } else {
@@ -115,7 +115,7 @@ export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boole
       </Card>
       {view.kind === 'ready' && (
         <>
-          <VehicleSummary vehicle={view.vehicle} headingRef={resultHeading} scope="identity" />
+          <VehicleSummary vehicle={view.vehicle} headingRef={resultHeading} scope={publicLookup ? "identity" : "full"} />
           <OwnerReportCheckout
             key={view.consultationId}
             consultationId={view.consultationId}
