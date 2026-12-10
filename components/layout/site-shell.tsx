@@ -15,8 +15,8 @@ export function SiteShell({ children, compact = false }: { children: ReactNode; 
           </span>
           <span>Placa<span className="text-brand-700">Car</span></span>
         </Link>
-        <Link href="/report/recover" className="text-sm font-semibold text-brand-700 hover:underline">
-          Recuperar relatório
+        <Link href="/minhas-consultas" className="text-sm font-semibold text-brand-700 hover:underline">
+          Minhas consultas
         </Link>
       </header>
       <main id="conteudo" tabIndex={-1} className={compact ? 'mx-auto max-w-3xl space-y-5 pb-12 pt-6 sm:pt-12' : 'space-y-6 pb-12'}>

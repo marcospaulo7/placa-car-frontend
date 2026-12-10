@@ -20,13 +20,14 @@ export type ReportData = ReportEvidenceData & {
 const sourceNames = { placadata: 'Placadata', credpro: 'CredPro' };
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' });
 
-export function ReportDocument({ id, title, heading: Heading = 'h2', report, demo, details, children }: {
+export function ReportDocument({ id, title, heading: Heading = 'h2', report, demo, details, evidence = true, children }: {
   id?: string;
   title: string;
   heading?: 'h1' | 'h2' | 'h3';
   report: ReportData;
   demo?: boolean;
   details?: boolean;
+  evidence?: boolean;
   children?: ReactNode;
 }) {
   const section = useRef<HTMLElement>(null);
@@ -71,7 +72,7 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, dem
         </Card>
       ) : <Card><p>Identificação indisponível para este relatório.</p></Card>}
       {details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
-      <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} />
+      {evidence && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} />}
     </section>
   );
 }

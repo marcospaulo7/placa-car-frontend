@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SiteShell } from '../../components/layout/site-shell';
+import { GuestOrderForm } from '../../features/consultations/guest-orders';
 import { OwnerLookupForm } from '../../features/consultations/owner-lookup-form';
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export default function PublicLookupPage() {
           Informe a placa para consultar a marca, o modelo e o ano do veículo.
         </p>
       </header>
-      <OwnerLookupForm publicLookup />
+      <GuestOrderForm fallback={<OwnerLookupForm publicLookup />} />
     </SiteShell>
   );
 }
