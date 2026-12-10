@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { cn } from "../../lib/utils";
 import { CarFront } from 'lucide-react';
 
-export function SiteShell({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
+export function SiteShell({ children, compact = false, className }: { children: ReactNode; compact?: boolean; className?: string }) {
   return (
-    <div className="mx-auto min-h-dvh max-w-6xl px-4 sm:px-8">
+    <div className={cn("mx-auto min-h-dvh max-w-6xl px-4 sm:px-8", className)}>
       <a href="#conteudo" className="sr-only z-10 rounded-lg bg-white px-4 py-3 font-semibold focus:not-sr-only focus:absolute focus:top-2 focus:left-2">
         Ir para o conteúdo
       </a>

@@ -15,7 +15,7 @@ type LookupView =
   | { kind: 'error'; message: string; field?: 'plate' | 'token' }
   | { kind: 'ready'; vehicle: Vehicle; consultationId: string };
 
-export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boolean }) {
+export function OwnerLookupForm({ publicLookup = false, inline = false }: { publicLookup?: boolean; inline?: boolean }) {
   const keys = useRef(new Map<string, string>());
   const orderKeys = useRef(new Map<string, string>());
   const inFlight = useRef(false);
@@ -81,8 +81,8 @@ export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boole
 
   return (
     <>
-      <Card>
-        <form method="post" className="space-y-4" onSubmit={consult} aria-busy={busy}>
+      <Card className={inline ? "border-0 bg-transparent p-0 shadow-none" : undefined}>
+        <form method="post" className={inline ? "grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,auto)]" : "space-y-4"} onSubmit={consult} aria-busy={busy}>
           {!publicLookup && <div className="grid gap-1.5">
             <label htmlFor="owner-token" className="text-sm font-semibold">Código de acesso</label>
             <Input ref={tokenField} id="owner-token" type="password" autoComplete="off"
@@ -91,20 +91,20 @@ export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boole
               onChange={() => { if (fieldError === 'token') setView({ kind: 'idle' }); }} />
           </div>}
           <div className="grid gap-1.5">
-            <label htmlFor="owner-plate" className="text-sm font-semibold">Placa do veículo</label>
-            <PlateInput ref={plateField} id="owner-plate" autoComplete="off" autoCapitalize="characters"
+            <label htmlFor="owner-plate" className={inline ? "sr-only" : "text-sm font-semibold"}>Placa do veículo</label>
+            <PlateInput wide={inline} ref={plateField} id="owner-plate" autoComplete="off" autoCapitalize="characters"
               spellCheck={false} required maxLength={12} disabled={busy} placeholder="ABC1D23"
               aria-invalid={fieldError === 'plate'}
               aria-describedby={fieldError === 'plate' ? 'owner-plate-hint owner-lookup-error' : 'owner-plate-hint'}
               onChange={() => setView({ kind: 'idle' })} />
-            <p id="owner-plate-hint" className="text-sm text-slate-600">Formato antigo (ABC1234) ou Mercosul (ABC1D23).</p>
+            <p id="owner-plate-hint" className={inline ? "sr-only" : "text-sm text-slate-600"}>Formato antigo (ABC1234) ou Mercosul (ABC1D23).</p>
           </div>
           {!publicLookup && <p className="text-sm text-slate-600">Cada nova consulta pode consumir crédito da Placadata.</p>}
-          <Button type="submit" className="min-h-12 w-full sm:w-auto" disabled={busy}>
+          <Button type="submit" className={inline ? "min-h-12 w-full text-base" : "min-h-12 w-full sm:w-auto"} disabled={busy}>
             {busy ? <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden="true" /> : <Search size={18} aria-hidden="true" />}
             {busy ? 'Consultando…' : view.kind === 'pending' ? 'Verificar consulta' : 'Consultar placa'}
           </Button>
-          <p id="owner-lookup-error" role="alert" className="text-sm font-semibold text-red-800 empty:sr-only">
+          <p id="owner-lookup-error" role="alert" className="text-sm font-semibold text-red-800 empty:sr-only sm:col-span-full">
             {view.kind === 'error' ? view.message : ''}
           </p>
         </form>

@@ -1,5 +1,11 @@
 # Handoff — 2026-12-09
 
+## Página inicial alinhada à referência — 2026-12-10
+
+A página inicial usa fundo claro, entrada de placa ao lado da ação no desktop, exemplo ilustrativo num painel azul e cartões de planos abaixo. O formulário reutiliza o checkout avulso e a consulta pública existente enquanto a venda está fechada. Os valores dos cartões vêm do catálogo do backend e os planos inativos aparecem como Em breve. O exemplo veicular na página é identificado como demonstração.
+
+Validado com `git diff --check` e `npm run build`. Nenhuma configuração de venda foi alterada.
+
 ## Interface do protótipo — 2026-12-10
 
 As seis referências da branch `design/prototipo-mobile` (`7b412a6`) orientam a página inicial responsiva, o controle de placa, a confirmação, o histórico e a identidade do veículo no resultado. O formulário mantém o catálogo do backend e o fluxo de recuperação existente. A confirmação mostra a placa e o total antes de pagar. Dados reais do veículo seguem após a confirmação de pagamento no fluxo avulso. O acompanhamento conserva a atualização manual e a demonstração usa dados fictícios.

@@ -47,11 +47,12 @@ function statusLabel(order: Order) {
   return 'Em processamento';
 }
 
-export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = false, onDemoOrder }: {
+export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = false, onDemoOrder, inline = false }: {
   fallback?: React.ReactNode; offer?: Offer; fixedPlate?: string; paidCents?: number;
-  demo?: boolean; onDemoOrder?: (order: Order) => void;
+  demo?: boolean; onDemoOrder?: (order: Order) => void; inline?: boolean;
 }) {
   const [paidMode, setPaidMode] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<Product>();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -143,21 +144,31 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, demo = 
   if (plans === null) return <p role="status">Carregando opções…</p>;
   if (!plans.length) return message ? <p role="alert">{message}</p> : (paidMode ? null : fallback) ?? <p>Compra temporariamente indisponível.</p>;
 
-  return <Card className="text-brand-900">
-    <form className="grid gap-3" onSubmit={create}>
-      <label htmlFor={fixedPlate ? 'upgrade-plate' : 'guest-plate'} className="font-semibold">Placa</label>
-      <PlateInput id={fixedPlate ? 'upgrade-plate' : 'guest-plate'} name="plate" defaultValue={fixedPlate ?? (demo ? exampleVehicle.plate : undefined)} readOnly={Boolean(fixedPlate)}
-        required maxLength={12} placeholder="ABC1D23" autoComplete="off" autoCapitalize="characters" />
-      <label htmlFor={fixedPlate ? 'upgrade-plan' : 'guest-plan'} className="font-semibold">Tipo de consulta</label>
-      <select id={fixedPlate ? 'upgrade-plan' : 'guest-plan'} name="product" className="rounded-lg border border-slate-300 bg-white p-3">
-        {plans.map(plan => {
-          const price = offer?.kind === 'new' ? Math.round(plan.priceCents * 88 / 100)
-            : plan.priceCents - (paidCents ?? 0);
-          return <option key={plan.code} value={plan.code}>{names[plan.code]} · {money(price)}</option>;
-        })}
-      </select>
-      <Button type="submit" disabled={busy}>{busy ? 'Criando pedido…' : 'Criar pedido'}</Button>
-      <p role="alert" className="text-sm text-red-800 empty:sr-only">{message}</p>
+  const selected = plans.find(plan => plan.code === selectedPlan) ?? plans[0];
+  function priceFor(plan: Plan) {
+    return offer?.kind === 'new' ? Math.round(plan.priceCents * 88 / 100) : plan.priceCents - (paidCents ?? 0);
+  }
+  return <Card className={inline ? "border-0 bg-transparent p-0 shadow-none" : "text-brand-900"}>
+    <form className={inline ? "grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,auto)]" : "grid gap-3"} onSubmit={create}>
+      <div className="grid gap-1.5">
+        <label htmlFor={fixedPlate ? 'upgrade-plate' : 'guest-plate'} className={inline ? "sr-only" : "font-semibold"}>Placa</label>
+        <PlateInput wide={inline} id={fixedPlate ? 'upgrade-plate' : 'guest-plate'} name="plate"
+          defaultValue={fixedPlate ?? (demo ? exampleVehicle.plate : undefined)} readOnly={Boolean(fixedPlate)}
+          required maxLength={12} placeholder="ABC1D23" autoComplete="off" autoCapitalize="characters" />
+      </div>
+      <div className={inline ? (plans.length === 1 ? "contents" : "sm:order-3 sm:col-span-full") : "grid gap-2"}>
+        {plans.length === 1 && inline ? <input type="hidden" name="product" value={selected.code} /> : <>
+          <label htmlFor={fixedPlate ? 'upgrade-plan' : 'guest-plan'} className="block text-sm font-semibold">Tipo de consulta</label>
+          <select id={fixedPlate ? 'upgrade-plan' : 'guest-plan'} name="product" value={selected.code}
+            onChange={event => setSelectedPlan(event.target.value as Product)} className="rounded-lg border border-slate-300 bg-white p-3">
+            {plans.map(plan => <option key={plan.code} value={plan.code}>{names[plan.code]} · {money(priceFor(plan))}</option>)}
+          </select>
+        </>}
+      </div>
+      <Button type="submit" className={inline ? "min-h-12 text-base" : undefined} disabled={busy}>
+        {busy ? 'Criando pedido…' : inline ? 'Consultar por ' + money(priceFor(selected)) : 'Criar pedido'}
+      </Button>
+      <p role="alert" className="text-sm text-red-800 empty:sr-only sm:order-4 sm:col-span-full">{message}</p>
     </form>
   </Card>;
 }

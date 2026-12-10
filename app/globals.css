@@ -24,16 +24,6 @@
   }
 }
 
-.landing-hero::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(ellipse at 85% 45%, #176d72 0%, transparent 65%),
-    repeating-linear-gradient(115deg, transparent 0 43px, #ffffff0b 44px 45px);
-  content: "";
-}
-
 @media print {
   @page {
     margin: 14mm;
