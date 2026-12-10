@@ -14,7 +14,7 @@ type LookupView =
   | { kind: 'error'; message: string; field?: 'plate' | 'token' }
   | { kind: 'ready'; vehicle: Vehicle; consultationId: string };
 
-export function OwnerLookupForm() {
+export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boolean }) {
   const keys = useRef(new Map<string, string>());
   const orderKeys = useRef(new Map<string, string>());
   const inFlight = useRef(false);
@@ -42,7 +42,7 @@ export function OwnerLookupForm() {
       setView({ kind: 'error', field: 'plate', message: 'Confira o formato da placa. Exemplos válidos são ABC1234 e ABC1D23.' });
       return;
     }
-    if (!/^[a-f0-9]{64}$/.test(token)) {
+    if (!publicLookup && !/^[a-f0-9]{64}$/.test(token)) {
       setView({ kind: 'error', field: 'token', message: 'O código deve conter 64 caracteres. Confira se você copiou o código completo.' });
       return;
     }
@@ -56,7 +56,7 @@ export function OwnerLookupForm() {
         method: 'POST',
         cache: 'no-store',
         redirect: 'error',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        headers: { 'Content-Type': 'application/json', ...(!publicLookup ? { Authorization: 'Bearer ' + token } : {}) },
         body: JSON.stringify({ plate, key }),
       });
       const result = await response.json();
@@ -82,13 +82,13 @@ export function OwnerLookupForm() {
     <>
       <Card>
         <form method="post" className="space-y-4" onSubmit={consult} aria-busy={busy}>
-          <div className="grid gap-1.5">
+          {!publicLookup && <div className="grid gap-1.5">
             <label htmlFor="owner-token" className="text-sm font-semibold">Código de acesso</label>
             <Input ref={tokenField} id="owner-token" type="password" autoComplete="off"
               spellCheck={false} required maxLength={80} disabled={busy} aria-invalid={fieldError === 'token'}
               aria-describedby={fieldError === 'token' ? 'owner-lookup-error' : undefined}
               onChange={() => { if (fieldError === 'token') setView({ kind: 'idle' }); }} />
-          </div>
+          </div>}
           <div className="grid gap-1.5">
             <label htmlFor="owner-plate" className="text-sm font-semibold">Placa do veículo</label>
             <Input ref={plateField} id="owner-plate" autoComplete="off" autoCapitalize="characters"
@@ -99,7 +99,7 @@ export function OwnerLookupForm() {
               onChange={() => setView({ kind: 'idle' })} />
             <p id="owner-plate-hint" className="text-sm text-slate-600">Formato antigo (ABC1234) ou Mercosul (ABC1D23).</p>
           </div>
-          <p className="text-sm text-slate-600">Cada nova consulta pode consumir crédito da Placadata.</p>
+          {!publicLookup && <p className="text-sm text-slate-600">Cada nova consulta pode consumir crédito da Placadata.</p>}
           <Button type="submit" className="min-h-12 w-full sm:w-auto" disabled={busy}>
             {busy ? <LoaderCircle size={18} className="motion-safe:animate-spin" aria-hidden="true" /> : <Search size={18} aria-hidden="true" />}
             {busy ? 'Consultando…' : view.kind === 'pending' ? 'Verificar consulta' : 'Consultar placa'}
@@ -116,12 +116,12 @@ export function OwnerLookupForm() {
       {view.kind === 'ready' && (
         <>
           <VehicleSummary vehicle={view.vehicle} headingRef={resultHeading} scope="identity" />
-          <OwnerReportCheckout
+          {!publicLookup && <OwnerReportCheckout
             key={view.consultationId}
             consultationId={view.consultationId}
             orderKeys={orderKeys.current}
             accessCode={() => tokenField.current?.value.trim() ?? ''}
-          />
+          />}
         </>
       )}
     </>

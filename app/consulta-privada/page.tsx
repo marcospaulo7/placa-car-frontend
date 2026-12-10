@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Metadata } from 'next';
 import { LockKeyhole } from 'lucide-react';
 import { SiteShell } from '../../components/layout/site-shell';
@@ -21,6 +22,7 @@ export default function OwnerLookupPage() {
           Confira a marca, o modelo e o ano do veículo retornados pela fonte de identificação.
         </p>
       </header>
+      <Link href="/consulta" className="text-sm font-semibold text-brand-700 underline">Fazer consulta simples sem código</Link>
       <OwnerLookupForm />
     </SiteShell>
   );

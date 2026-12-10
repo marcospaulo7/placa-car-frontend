@@ -12,7 +12,7 @@ export default function Home() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-teal-100/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-teal-100">
             <span className="size-1.5 rounded-full bg-teal-300" aria-hidden="true" />
-            Consulta pública em preparação
+            Consulta simples por placa
           </p>
           <h1 className="mt-5 max-w-lg text-4xl leading-[1.06] font-bold tracking-tight text-balance sm:text-5xl lg:text-6xl">
             Conheça o veículo antes de comprar
@@ -21,7 +21,7 @@ export default function Home() {
             Veja como os dados da placa ajudam a conferir a identificação de um usado e a interpretar o histórico disponível.
           </p>
           <Button asChild className="mt-6 min-h-12 w-full bg-teal-200 text-brand-900 hover:bg-teal-100 sm:w-auto">
-            <Link href="/demo">Explorar demonstração <ArrowRight size={18} aria-hidden="true" /></Link>
+            <Link href="/consulta">Consultar placa <ArrowRight size={18} aria-hidden="true" /></Link>
           </Button>
         </div>
 
