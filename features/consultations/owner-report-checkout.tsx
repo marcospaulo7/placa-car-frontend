@@ -13,10 +13,11 @@ type OfferState = { status: 'loading' | 'disabled' | 'unavailable' } | { status:
 
 const planNames: Record<PlanCode, string> = { provenance: 'Procedência', complete: 'Completo' };
 
-export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
+export function OwnerReportCheckout({ consultationId, accessCode, orderKeys, publicLookup = false }: {
   consultationId: string;
   accessCode: () => string;
   orderKeys: Map<string, string>;
+  publicLookup?: boolean;
 }) {
   const [offer, setOffer] = useState<OfferState>({ status: 'loading' });
   const [selectedCode, setSelectedCode] = useState<PlanCode>('provenance');
@@ -29,7 +30,11 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
     fetch('/api/products', { cache: 'no-store', signal: controller.signal, redirect: 'error' })
       .then(async response => {
         if (!response.ok) throw Error();
-        const { products } = await response.json();
+        const { products, publicCheckout } = await response.json();
+        if (publicLookup && publicCheckout !== true) {
+          setOffer({ status: 'disabled' });
+          return;
+        }
         const plans = (products as { code: string; active: boolean; priceCents: number; includesRecall?: boolean }[])
           .filter((product): product is ReportPlan & { active: true } =>
             (product.code === 'provenance' || product.code === 'complete') && product.active === true &&
@@ -40,7 +45,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
       })
       .catch(() => { if (!controller.signal.aborted) setOffer({ status: 'unavailable' }); });
     return () => controller.abort();
-  }, [consultationId]);
+  }, [consultationId, publicLookup]);
 
   const plan = offer.status === 'available'
     ? offer.plans.find(item => item.code === selectedCode) ?? offer.plans[0]
@@ -50,7 +55,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
     event.preventDefault();
     if (inFlight.current || !plan) return;
     const token = accessCode();
-    if (!/^[a-f0-9]{64}$/.test(token)) {
+    if (!publicLookup && !/^[a-f0-9]{64}$/.test(token)) {
       setError('Confira o código de acesso da consulta privada.');
       return;
     }
@@ -64,7 +69,7 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
     try {
       const order = await postCommercial<{ id: string; url: string }>('checkout', {
         consultationId, product: plan.code, email, key, includesRecall: plan.includesRecall === true,
-      }, token);
+      }, publicLookup ? undefined : token);
       if (typeof order.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(order.id) || typeof order.url !== 'string') {
         throw Error(checkoutUnavailableMessage);
       }
@@ -82,6 +87,8 @@ export function OwnerReportCheckout({ consultationId, accessCode, orderKeys }: {
       setBusy(false);
     }
   }
+
+  if (publicLookup && offer.status !== 'available') return null;
 
   return (
     <Card className="space-y-3">

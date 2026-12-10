@@ -116,12 +116,13 @@ export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boole
       {view.kind === 'ready' && (
         <>
           <VehicleSummary vehicle={view.vehicle} headingRef={resultHeading} scope="identity" />
-          {!publicLookup && <OwnerReportCheckout
+          <OwnerReportCheckout
             key={view.consultationId}
             consultationId={view.consultationId}
             orderKeys={orderKeys.current}
             accessCode={() => tokenField.current?.value.trim() ?? ''}
-          />}
+            publicLookup={publicLookup}
+          />
         </>
       )}
     </>
