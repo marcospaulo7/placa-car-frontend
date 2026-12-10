@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-900: #142b40;
-  --color-brand-600: #087f83;
-  --color-brand-700: #06676b;
-  --color-canvas: #f4f7fa;
+  --color-brand-900: #0b2540;
+  --color-brand-600: #0e6b6b;
+  --color-brand-700: #0a4f4f;
+  --color-canvas: #f4f6f8;
 }
 
 @layer base {

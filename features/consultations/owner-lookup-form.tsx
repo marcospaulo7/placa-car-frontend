@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LoaderCircle, Search } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
+import { PlateInput } from '../../components/ui/vehicle-plate';
 import { Input } from '../../components/ui/input';
 import { commercialResponseError, lookupUnavailableMessage } from './commercial-response';
 import { OwnerReportCheckout } from './owner-report-checkout';
@@ -91,9 +92,8 @@ export function OwnerLookupForm({ publicLookup = false }: { publicLookup?: boole
           </div>}
           <div className="grid gap-1.5">
             <label htmlFor="owner-plate" className="text-sm font-semibold">Placa do veículo</label>
-            <Input ref={plateField} id="owner-plate" autoComplete="off" autoCapitalize="characters"
+            <PlateInput ref={plateField} id="owner-plate" autoComplete="off" autoCapitalize="characters"
               spellCheck={false} required maxLength={12} disabled={busy} placeholder="ABC1D23"
-              className="max-w-56 font-mono font-semibold tracking-widest uppercase"
               aria-invalid={fieldError === 'plate'}
               aria-describedby={fieldError === 'plate' ? 'owner-plate-hint owner-lookup-error' : 'owner-plate-hint'}
               onChange={() => setView({ kind: 'idle' })} />

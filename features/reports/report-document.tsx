@@ -3,6 +3,7 @@
 import { useId, useRef, type ReactNode } from 'react';
 import { Printer } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import { VehiclePlate } from '../../components/ui/vehicle-plate';
 import { Card } from '../../components/ui/card';
 import { VehicleSummary, type Vehicle } from '../consultations/vehicle-summary';
 import { ReportEvidence, type ReportEvidenceData } from './report-evidence';
@@ -64,7 +65,8 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, dem
         <Card className="space-y-2">
           <p className="text-sm font-semibold">Identificação do veículo</p>
           <p className="font-semibold">{vehicle.make} {vehicle.model}</p>
-          <p className="text-sm">Placa {vehicle.plate} · Ano-modelo {vehicle.year}</p>
+          <VehiclePlate plate={vehicle.plate} />
+          <p className="text-sm">Ano-modelo {vehicle.year}</p>
           {source && <p className="text-sm text-slate-600">Fonte da identificação: {sourceNames[source]}</p>}
           {date && Number.isFinite(timestamp) && (
             <p className="text-sm text-slate-600">Consulta iniciada em <time dateTime={date}>{dateFormat.format(timestamp)}</time></p>

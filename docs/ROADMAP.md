@@ -18,6 +18,7 @@ Release inicial implantado no Railway em 2026-12-09, com demonstração usada en
 
 | Item | Status | Ação restante |
 |---|---|---|
+| Design mobile e desktop do protótipo | Implementado | Identidade visual aplicada à página inicial, pedido, histórico e resultado. Conferência visual manual pendente. |
 | Prévia navegável da consulta avulsa | Implementado | Disponível em `/demo/consulta` com dados fictícios. |
 | Pedido sem conta, acompanhamento e histórico por navegador | Implementado | Conferir no fluxo publicado antes da liberação comercial. Prazo de 30 dias contado da criação do pedido. |
 | Recuperação por código | Implementado | Código exibido antes do pagamento. Abre somente o pedido correspondente e não vincula o navegador. Sem recuperação manual nesta versão. |

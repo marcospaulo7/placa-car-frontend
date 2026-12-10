@@ -8,14 +8,14 @@ export function SiteShell({ children, compact = false }: { children: ReactNode; 
       <a href="#conteudo" className="sr-only z-10 rounded-lg bg-white px-4 py-3 font-semibold focus:not-sr-only focus:absolute focus:top-2 focus:left-2">
         Ir para o conteúdo
       </a>
-      <header className="flex flex-wrap items-center justify-between gap-4 py-5 sm:py-7">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-xl font-bold tracking-tight">
-          <span className="grid size-9 place-items-center rounded-xl bg-brand-900 text-white">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-b-2xl bg-brand-900 px-4 py-3 text-white sm:px-6">
+        <Link href="/" className="inline-flex items-center gap-2.5 min-h-11 text-xl font-extrabold tracking-tight">
+          <span className="grid size-9 place-items-center rounded-lg bg-white/10 text-white">
             <CarFront size={20} aria-hidden="true" />
           </span>
-          <span>Placa<span className="text-brand-700">Car</span></span>
+          <span className="uppercase tracking-wide">Placa Car</span>
         </Link>
-        <Link href="/minhas-consultas" className="text-sm font-semibold text-brand-700 hover:underline">
+        <Link href="/minhas-consultas" className="inline-flex min-h-11 items-center text-sm font-semibold text-white hover:underline">
           Minhas consultas
         </Link>
       </header>

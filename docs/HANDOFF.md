@@ -1,5 +1,11 @@
 # Handoff — 2026-12-09
 
+## Interface do protótipo — 2026-12-10
+
+As seis referências da branch `design/prototipo-mobile` (`7b412a6`) orientam a página inicial responsiva, o controle de placa, a confirmação, o histórico e a identidade do veículo no resultado. O formulário mantém o catálogo do backend e o fluxo de recuperação existente. A confirmação mostra a placa e o total antes de pagar. Dados reais do veículo seguem após a confirmação de pagamento no fluxo avulso. O acompanhamento conserva a atualização manual e a demonstração usa dados fictícios.
+
+`git diff --check` e `npm run build` passaram. Sem alteração de flags, pagamento, consulta comercial ou envio de e-mail.
+
 ## Prévia da consulta avulsa — 2026-12-10
 
 A rota `/demo/consulta` usa os componentes do novo checkout e do acompanhamento. As opções e preços vêm do catálogo público. A criação de pedido, o código e a confirmação são fictícios e mantidos no navegador, sem chamar o checkout real, a Placadata ou o Resend. A entrada também está disponível em `/demo`.
