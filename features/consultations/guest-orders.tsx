@@ -17,7 +17,7 @@ type Offer = { kind: 'new' | 'upgrade'; orderId: string };
 type Plan = { code: Product; priceCents: number };
 type Order = {
   id: string; plate: string; product: Product; status: string; createdAt: string; priceCents: number;
-  report?: ReportData; generation?: string; canBuyAgain?: boolean; checkoutLink?: string;
+  report?: ReportData; generation?: string; canBuyAgain?: boolean; canUpgrade?: boolean; checkoutLink?: string;
 };
 type Checkout = { id: string; code?: string; url: string; priceCents: number };
 type ConfirmedOrder = Checkout & { plate: string; product: Product };
@@ -58,9 +58,9 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
   const [emailAuth, setEmailAuth] = useState(false);
   const [email, setEmail] = useState<string | null | undefined>(undefined);
   const [showAccess, setShowAccess] = useState(false);
-  const [previewEnabled, setPreviewEnabled] = useState(false);
+  const [previewSiteKey, setPreviewSiteKey] = useState<string | null | undefined>(offer ? null : undefined);
   const [plateInput, setPlateInput] = useState(fixedPlate ?? '');
-  const [previewPlate, setPreviewPlate] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ plate: string; receipt?: string } | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Product>();
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [message, setMessage] = useState('');
@@ -78,13 +78,26 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
         setPaidMode(Boolean(paidMode));
         setEmailAccess(data.emailAccess === true);
         setEmailAuth(data.emailAuth === true);
-        setPreviewEnabled(data.vehiclePreview === true);
         const visible = products.filter((p: Plan) => Object.hasOwn(names, p.code));
         setPlans(offer?.kind === 'upgrade' ? visible.filter((p: Plan) => p.code === 'provenance') : visible);
       })
       .catch(() => { if (!abort.signal.aborted) { setPlans([]); setMessage('Catálogo temporariamente indisponível.'); } });
     return () => abort.abort();
   }, [offer?.kind]);
+
+  useEffect(() => {
+    if (offer) return;
+    const controller = new AbortController();
+    fetch('/api/vehicle-preview', { cache: 'no-store', redirect: 'error', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw Error();
+        const data = await response.json();
+        if (!controller.signal.aborted) setPreviewSiteKey(data.enabled === true && data.turnstileRequired === true &&
+          typeof data.turnstileSiteKey === 'string' && data.turnstileSiteKey.length > 0 ? data.turnstileSiteKey : null);
+      })
+      .catch(() => { if (!controller.signal.aborted) setPreviewSiteKey(null); });
+    return () => controller.abort();
+  }, [offer]);
 
   useEffect(() => {
     if (!emailAccess || !emailAuth) return;
@@ -125,7 +138,8 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
       attempt.current = { fingerprint, key: crypto.randomUUID() };
     }
     try {
-      const order = await post<Checkout>({ action: 'checkout', plate, product, offer, key: attempt.current.key });
+      const previewReceipt = preview?.plate === plate ? preview.receipt : undefined;
+      const order = await post<Checkout>({ action: 'checkout', plate, product, offer, previewReceipt, key: attempt.current.key });
       setCheckout({ ...order, plate, product: product as Product });
     } catch (error) {
       if (error instanceof EmailRequired) {
@@ -173,27 +187,29 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
       <p role="status" className="empty:sr-only">{message}</p>
     </Card>;
   }
-  if (plans === null) return <p role="status">Carregando opções…</p>;
-  const previewFirst = previewEnabled && !offer;
+  if (plans === null || previewSiteKey === undefined) return <p role="status">Carregando opções…</p>;
+  const previewFirst = Boolean(previewSiteKey && !offer);
   const plansId = 'escolher-consulta';
-  const preview = previewFirst && (
-    <VehiclePreview locked={busy} plansId={plans.length ? plansId : undefined}
-      onChange={() => { setPreviewPlate(null); setMessage(''); }}
-      onResult={plate => { setPlateInput(plate); setPreviewPlate(plate); }} />
+  const visiblePlans = previewFirst ? plans.filter(plan => plan.code !== 'basic') : plans;
+  const identification = previewFirst && (
+    <VehiclePreview siteKey={previewSiteKey!} locked={busy} plansId={visiblePlans.length ? plansId : undefined}
+      onChange={() => { setPreview(null); setMessage(''); }}
+      onResult={(plate, receipt) => { setPlateInput(plate); setPreview({ plate, receipt }); }} />
   );
-  if (!plans.length) {
+  if (!visiblePlans.length) {
+    if (identification) return identification;
     if (message) return <p role="alert">{message}</p>;
-    return preview || (!paidMode ? fallback : null) || <p>Compra temporariamente indisponível.</p>;
+    return (!paidMode ? fallback : null) || <p>Compra temporariamente indisponível.</p>;
   }
 
-  const selected = plans.find(plan => plan.code === selectedPlan) ?? plans[0];
+  const selected = visiblePlans.find(plan => plan.code === selectedPlan) ?? visiblePlans[0];
   function priceFor(plan: Plan) {
     return offer?.kind === 'new' ? Math.round(plan.priceCents * 88 / 100) : plan.priceCents - (paidCents ?? 0);
   }
   return <div className="space-y-5">
-    {preview}
-    {(!previewFirst || previewPlate) && <Card className={inline && !previewFirst ? "border-0 bg-transparent p-0 shadow-none" : "text-brand-900"}>
-    {previewFirst && <h2 id={plansId} tabIndex={-1} className="mb-4 scroll-mt-4 text-xl font-bold">Escolha a consulta para {previewPlate}</h2>}
+    {identification}
+    {(!previewFirst || preview) && <Card className={inline && !previewFirst ? "border-0 bg-transparent p-0 shadow-none" : "text-brand-900"}>
+    {previewFirst && <h2 id={plansId} tabIndex={-1} className="mb-4 scroll-mt-4 text-xl font-bold">Escolha a consulta para {preview?.plate}</h2>}
     <form className={inline && !previewFirst ? "grid gap-x-3 gap-y-2 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,auto)]" : "grid gap-3"} onSubmit={create}>
       <div className="grid gap-1.5">
         <label htmlFor={fixedPlate ? 'upgrade-plate' : 'guest-plate'} className={inline ? "sr-only" : "font-semibold"}>Placa</label>
@@ -201,12 +217,12 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
           value={plateInput} onChange={event => setPlateInput(event.target.value)} readOnly={Boolean(fixedPlate || previewFirst)}
           required maxLength={12} placeholder="ABC1D23" autoComplete="off" autoCapitalize="characters" />
       </div>
-      <div className={inline && !previewFirst ? (plans.length === 1 ? "contents" : "sm:order-3 sm:col-span-full") : "grid gap-2"}>
-        {plans.length === 1 && inline && !previewFirst ? <input type="hidden" name="product" value={selected.code} /> : <>
+      <div className={inline && !previewFirst ? (visiblePlans.length === 1 ? "contents" : "sm:order-3 sm:col-span-full") : "grid gap-2"}>
+        {visiblePlans.length === 1 && inline && !previewFirst ? <input type="hidden" name="product" value={selected.code} /> : <>
           <label htmlFor={fixedPlate ? 'upgrade-plan' : 'guest-plan'} className="block text-sm font-semibold">Tipo de consulta</label>
           <select id={fixedPlate ? 'upgrade-plan' : 'guest-plan'} name="product" value={selected.code}
             onChange={event => setSelectedPlan(event.target.value as Product)} className="rounded-lg border border-slate-300 bg-white p-3">
-            {plans.map(plan => <option key={plan.code} value={plan.code}>{names[plan.code]} · {money(priceFor(plan))}</option>)}
+            {visiblePlans.map(plan => <option key={plan.code} value={plan.code}>{names[plan.code]} · {money(priceFor(plan))}</option>)}
           </select>
         </>}
       </div>
@@ -356,7 +372,7 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
             ? { code: recoveryCode.current } : { orderId: selected.id })}>Atualizar status</Button>}
       {selected.canBuyAgain && <div className="flex flex-wrap gap-2">
         <Button onClick={() => setPurchase('new')}>Consultar outra placa com 12% de desconto</Button>
-        {selected.product === 'basic' && <Button variant="secondary" onClick={() => setPurchase('upgrade')}>Comprar Procedência com abatimento</Button>}
+        {(selected.canUpgrade ?? selected.product === 'basic') && <Button variant="secondary" onClick={() => setPurchase('upgrade')}>Comprar Procedência com abatimento</Button>}
       </div>}
       {purchase && <GuestOrderForm key={selected.id + purchase} offer={{ kind: purchase, orderId: selected.id }}
         fixedPlate={purchase === 'upgrade' ? selected.plate : undefined}
