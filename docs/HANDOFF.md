@@ -1,5 +1,9 @@
 # Handoff — 2026-12-09
 
+## Acesso a pedidos antigos — 2026-12-11
+
+Minhas Consultas prioriza o acesso por e-mail. O campo de código permanente foi retirado da tela principal e aparece somente ao expandir Acessar pedido antigo. Build e diff conferidos.
+
 ## Ativação do acesso por e-mail — 2026-12-11
 
 Resend e OTP ativados no Railway com o remetente aprovado pelo responsável. O backend confirmou `emailAuth=true` e `emailAccess=true` para a Básica de R$ 1,90. Não houve envio de teste. A entrega de código aguarda confirmação pelo destinatário. Prévia tarifada e Procedência seguem desativados.

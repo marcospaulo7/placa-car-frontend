@@ -348,17 +348,18 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
         } catch (error) { setMessage((error as Error).message); }
       }}>Remover acesso deste navegador</Button>}
     </Card>
-    <Card>
-      <form method="post" className="grid gap-3" onSubmit={event => {
+    <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold text-brand-700">Acessar pedido antigo</summary>
+      <form method="post" className="mt-4 grid gap-3" onSubmit={event => {
         event.preventDefault();
         const code = (event.currentTarget.querySelector<HTMLInputElement>('#guest-code')?.value ?? '').trim();
         void open({ code });
       }}>
-        <label className="font-semibold" htmlFor="guest-code">Código de recuperação</label>
+        <label className="font-semibold" htmlFor="guest-code">Código do pedido antigo</label>
         <Input id="guest-code" required autoComplete="off" maxLength={43} />
         <Button type="submit" variant="secondary" disabled={busy}>Abrir consulta</Button>
       </form>
-    </Card>
+    </details>
     <p role="status" className="empty:sr-only">{message || (busy ? 'Carregando consulta…' : '')}</p>
     {selected && <Card className="space-y-4">
       <h2 className="text-xl font-bold">{names[selected.product]} · {selected.plate}</h2>
