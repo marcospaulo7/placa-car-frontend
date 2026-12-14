@@ -2,8 +2,8 @@ import Link from 'next/link';
 import { ArrowRight, FileSearch, ShieldCheck, WalletCards } from 'lucide-react';
 import { SiteShell } from '../components/layout/site-shell';
 import { Card } from '../components/ui/card';
-import { GuestOrderForm } from '../features/consultations/guest-orders';
-import { OwnerLookupForm } from '../features/consultations/owner-lookup-form';
+import { CommerceLandingView } from '../features/analytics/commerce-landing-view';
+import { CommercialCatalog } from '../features/consultations/commercial-catalog';
 
 const benefits = [
   { icon: FileSearch, title: 'Identificação veicular', text: 'Confira os dados disponíveis para a placa informada, como marca, modelo e ano.' },
@@ -13,7 +13,7 @@ const benefits = [
 
 const questions = [
   ['O que preciso para consultar?', 'Informe uma placa brasileira no formato antigo ou Mercosul. As opções disponíveis aparecem na própria página.'],
-  ['O que significa uma categoria bloqueada?', 'A categoria faz parte do relatório contratado e depende da cobertura das fontes. O bloqueio não indica que o veículo tenha uma ocorrência.'],
+  ['O que significa uma categoria bloqueada?', 'O cadeado indica o plano previsto para a categoria. A composição depende da cobertura confirmada. O bloqueio não indica que o veículo tenha uma ocorrência.'],
   ['Quando recebo o relatório?', 'Acompanhe o processamento em Minhas consultas após a confirmação do pagamento.'],
   ['Como acesso minhas consultas depois?', 'Abra Minhas consultas. Para compras vinculadas ao e-mail, use o código temporário enviado ao endereço da compra. Para pedidos antigos, abra a opção Acessar pedido antigo.'],
 ];
@@ -21,6 +21,7 @@ const questions = [
 export default function Home() {
   return (
     <SiteShell className="max-w-[56rem]">
+      <CommerceLandingView />
       <section className="space-y-5" aria-labelledby="home-heading">
         <h1 id="home-heading" className="max-w-3xl text-4xl leading-[1.04] font-extrabold tracking-tight text-balance sm:text-5xl">
           Vai comprar um usado? Comece pela placa.
@@ -28,7 +29,7 @@ export default function Home() {
         <p className="max-w-2xl text-base leading-relaxed sm:text-lg">
           Identifique o veículo e confira quais informações de histórico estão disponíveis antes de decidir pela compra.
         </p>
-        <GuestOrderForm inline fallback={<OwnerLookupForm publicLookup inline />} />
+        <CommercialCatalog />
       </section>
 
       <section className="space-y-4 py-2" aria-labelledby="beneficios">

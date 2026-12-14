@@ -269,3 +269,9 @@ Publicação de 2026-12-14 verificada no Railway em `release/commercial-v1`. Bac
 
 ### Plano consolidado — primeiro incremento
 Teto mensal de R$ 30,00 aprovado no plano. Capabilities informa a disponibilidade da prévia; Técnico e Completo permanecem indisponíveis neste incremento. O BFF verifica a disponibilidade efetiva da prévia e mantém os dois novos relatórios indisponíveis. Build e 8 testes offline passaram. Nenhuma chamada tarifada ou recarga foi realizada.
+
+### Catálogo consolidado
+
+A home e a antiga rota pública de consulta convergem para Gratuito, Técnico e Completo. O BFF verifica a disponibilidade de prévia e Turnstile antes de mostrar o formulário. Após identificação, as categorias bloqueadas levam ao plano correspondente. Os preços pagos provisórios ficam ocultos. O histórico e a recuperação de pedidos anteriores continuam acessíveis. Analytics requer consentimento e fica desligado sem configuração privada.
+
+Validação do incremento consolidado: build e oito testes unitários passaram. A vitrine V2 inclui os três planos e recupera a jornada anterior quando o backend confirma rollback de flag. As compras novas continuam fechadas. Nenhuma chamada tarifada foi feita.

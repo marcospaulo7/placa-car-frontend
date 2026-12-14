@@ -1,3 +1,4 @@
+import { readAnalyticsSession } from '../../../lib/server/analytics-session';
 import { cookies } from 'next/headers';
 import { browserSession, emailCookie, sessionCookieOptions, sessionPattern } from '../../../lib/server/browser-session';
 import { readSmallJson } from '../../../lib/server/request-body';
@@ -25,6 +26,8 @@ export async function POST(request: Request) {
   try {
     const jar = await cookies();
     const emailSession = jar.get(emailCookie)?.value;
+    const analyticsSession = process.env.FEATURE_POSTHOG_ENABLED === 'true' && request.headers.get('dnt') !== '1'
+      ? await readAnalyticsSession() : undefined;
     if (action === 'session' && (!emailSession || !sessionPattern.test(emailSession))) {
       if (emailSession) jar.delete(emailCookie);
       return Response.json({ email: null }, { headers });
@@ -40,6 +43,7 @@ export async function POST(request: Request) {
       headers: {
         'Content-Type': 'application/json',
         'x-placa-session': await browserSession(),
+        ...(analyticsSession ? { 'x-placa-analytics-session': analyticsSession } : {}),
         ...(emailSession && sessionPattern.test(emailSession) ? { 'x-placa-email-session': emailSession } : {}),
       },
       body: JSON.stringify({ action, email, code }),

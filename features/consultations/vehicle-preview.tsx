@@ -5,10 +5,11 @@ import { LockKeyhole } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { PlateInput } from '../../components/ui/vehicle-plate';
+import { trackCommerceEvent } from '../../lib/analytics/commerce';
 import { TurnstileWidget } from '../access/turnstile-widget';
-import { coveredFeatures, type Coverage } from './commercial-coverage';
+import { coveredFeatures, reportPlanLinks, type Coverage } from './commercial-coverage';
 
-type Vehicle = { plate: string; make: string; model: string; year: number };
+type Vehicle = { plate: string; make: string; model: string; year?: number; modelYear?: number; manufactureYear?: number };
 type Preview = { kind: 'identified'; vehicle: Vehicle } | { kind: 'unavailable' | 'not_found' | 'limited' };
 
 const messages = {
@@ -17,13 +18,14 @@ const messages = {
   limited: 'O limite de consultas gratuitas foi atingido. Tente novamente mais tarde.',
 };
 
-export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onChange, onResult }: {
+export function VehiclePreview({ siteKey, locked = false, plansId, coverage, reportCatalog = false, onChange, onResult }: {
   siteKey: string;
   locked?: boolean;
   plansId?: string;
   coverage?: readonly Coverage[];
-  onChange: () => void;
-  onResult: (plate: string, receipt?: string) => void;
+  reportCatalog?: boolean;
+  onChange?: () => void;
+  onResult?: (plate: string, receipt?: string) => void;
 }) {
   const [input, setInput] = useState('');
   const [result, setResult] = useState<Preview | null>(null);
@@ -47,6 +49,9 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onC
     }
     const request = new AbortController();
     active.current = request;
+    const started = performance.now();
+    const duration = () => Math.round(performance.now() - started);
+    trackCommerceEvent('vehicle_preview_started');
     setBusy(true);
     setToken('');
     setError('');
@@ -58,27 +63,33 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onC
       const data = await response.json();
       if (request.signal.aborted) return;
       if (data.status === 'turnstile_required' || data.status === 'turnstile_invalid') {
+        trackCommerceEvent('vehicle_preview_failed', { reason: data.status, durationMs: duration() });
         setError('Não foi possível validar a verificação. Resolva o desafio e tente novamente.');
         return;
       }
       if (data.status === 'turnstile_unavailable') {
+        trackCommerceEvent('vehicle_preview_failed', { reason: 'turnstile_unavailable', durationMs: duration() });
         setError('A verificação de segurança está temporariamente indisponível. Tente mais tarde.');
         return;
       }
       if (response.ok && data.status === 'identified' && data.vehicle?.plate === plate) {
+        trackCommerceEvent('vehicle_preview_completed', { durationMs: duration() });
         setResult({ kind: 'identified', vehicle: data.vehicle });
       } else if (data.status === 'not_found' || data.status === 'limited') {
+        trackCommerceEvent('vehicle_preview_failed', { reason: data.status, durationMs: duration() });
         setResult({ kind: data.status });
       } else {
+        trackCommerceEvent('vehicle_preview_failed', { reason: 'unavailable', durationMs: duration() });
         setResult({ kind: 'unavailable' });
       }
       const receipt = response.ok && data.status === 'identified' && data.vehicle?.plate === plate &&
         typeof data.previewReceipt === 'string' && data.previewReceipt.length <= 512 ? data.previewReceipt : undefined;
-      onResult(plate, receipt);
+      onResult?.(plate, receipt);
     } catch {
       if (!request.signal.aborted) {
+        trackCommerceEvent('vehicle_preview_failed', { reason: 'unavailable', durationMs: duration() });
         setResult({ kind: 'unavailable' });
-        onResult(plate);
+        onResult?.(plate);
       }
     } finally {
       if (active.current === request) {
@@ -90,7 +101,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onC
   }
 
   function openPlans(event: React.MouseEvent<HTMLAnchorElement>) {
-    const heading = plansId ? document.getElementById(plansId) : null;
+    const heading = document.getElementById(event.currentTarget.hash.slice(1));
     if (!heading) return;
     event.preventDefault();
     heading.focus({ preventScroll: true });
@@ -100,7 +111,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onC
 
   const vehicle = result?.kind === 'identified' ? result.vehicle : undefined;
   const data = vehicle ? [
-    ['Placa', vehicle.plate], ['Marca', vehicle.make], ['Modelo', vehicle.model], ['Ano-modelo', vehicle.year],
+    ['Placa', vehicle.plate], ['Marca', vehicle.make], ['Modelo', vehicle.model], ['Ano de fabricação', vehicle.manufactureYear], ['Ano-modelo', vehicle.modelYear ?? vehicle.year],
   ].filter(([, value]) => Boolean(value)) : [];
   const categories = coveredFeatures(coverage);
 
@@ -120,7 +131,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onC
             setInput(event.target.value);
             setResult(null);
             setError('');
-            onChange();
+            onChange?.();
           }} />
       </div>
       {!result && <div className="sm:col-span-2">
@@ -159,9 +170,26 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onC
           })}
         </ul>
       </div>}
-      {plansId
+      {reportCatalog && vehicle && <div className="space-y-2 border-t border-slate-200 pt-4">
+        <h3 className="text-sm font-semibold">Categorias previstas nos relatórios</h3>
+        <p className="text-sm text-slate-600">A composição depende da cobertura confirmada para cada plano.</p>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {reportPlanLinks.map(({ category, name, plan }) => <li key={name}>
+            <a href={'#' + plan.headingId} onClick={event => {
+              trackCommerceEvent('locked_field_clicked', { category, plan: plan.code });
+              trackCommerceEvent(plan.code === 'technical' ? 'technical_report_cta_clicked' : 'full_report_cta_clicked', { plan: plan.code });
+              openPlans(event);
+            }}
+              className="grid h-full gap-1 rounded-lg border border-slate-200 bg-canvas p-3 hover:border-brand-700 hover:underline">
+              <span className="flex items-center gap-2 font-semibold"><LockKeyhole size={16} aria-hidden="true" />{name}</span>
+              <span className="text-sm text-slate-600">Ver plano {plan.name}</span>
+            </a>
+          </li>)}
+        </ul>
+      </div>}
+      {!reportCatalog && (plansId
         ? <Button asChild><a href={'#' + plansId} onClick={openPlans}>Ver oferta do relatório</a></Button>
-        : <p className="text-sm text-slate-600">A compra de relatórios está temporariamente indisponível.</p>}
+        : <p className="text-sm text-slate-600">A compra de relatórios está temporariamente indisponível.</p>)}
     </Card>}
   </div>;
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
 import { publicIndexingOrigin } from '../lib/public-indexing';
+import { CommercePreferences } from '../features/analytics/commerce-preferences';
 import './globals.css';
 
 const indexing = publicIndexingOrigin() !== null;
@@ -18,5 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="pt-BR"><body>{children}</body></html>;
+  return <html lang="pt-BR"><body>
+    {children}
+    {process.env.FEATURE_POSTHOG_ENABLED === 'true' && <CommercePreferences />}
+  </body></html>;
 }

@@ -1,3 +1,4 @@
+import { readAnalyticsSession } from '../../../lib/server/analytics-session';
 import { randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { emailCookie, sessionPattern } from '../../../lib/server/browser-session';
@@ -32,8 +33,11 @@ async function forward(request?: Request) {
       });
     }
     const emailSession = jar.get(emailCookie)?.value;
+    const analyticsSession = process.env.FEATURE_POSTHOG_ENABLED === 'true' && request.headers.get('dnt') !== '1'
+      ? await readAnalyticsSession() : undefined;
     const response = await fetch(url, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-placa-session': session,
+        ...(analyticsSession ? { 'x-placa-analytics-session': analyticsSession } : {}),
         ...(emailSession && sessionPattern.test(emailSession) ? { 'x-placa-email-session': emailSession } : {}),
       },
       body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
