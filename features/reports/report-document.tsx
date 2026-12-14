@@ -5,7 +5,7 @@ import { Printer } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { VehiclePlate } from '../../components/ui/vehicle-plate';
 import { Card } from '../../components/ui/card';
-import { VehicleSummary, type Vehicle } from '../consultations/vehicle-summary';
+import { money, VehicleSummary, type Vehicle } from '../consultations/vehicle-summary';
 import { ReportEvidence, type ReportEvidenceData } from './report-evidence';
 
 type VehicleIdentity = Pick<Vehicle, 'plate' | 'make' | 'model' | 'year'> & {
@@ -16,18 +16,69 @@ type VehicleIdentity = Pick<Vehicle, 'plate' | 'make' | 'model' | 'year'> & {
 export type ReportData = ReportEvidenceData & {
   vehicleIdentity?: VehicleIdentity;
   vehicleDetails?: Vehicle;
+  color?: string;
+  fuel?: string;
+  chassis?: string;
+  fipe?: { month: string; priceCents: number }[];
 };
 
 const sourceNames = { placadata: 'Placadata', credpro: 'CredPro' };
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'America/Sao_Paulo' });
 
-export function ReportDocument({ id, title, heading: Heading = 'h2', report, details, evidence = true, children }: {
+function monthKey(value: string) {
+  if (/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return value;
+  if (/^(0[1-9]|1[0-2])\/\d{4}$/.test(value)) return value.slice(3) + '-' + value.slice(0, 2);
+  return '';
+}
+
+function CompleteReportDetails({ report }: { report: ReportData }) {
+  const details = [
+    ['Cor', report.color ?? 'Indisponível na fonte'],
+    ['Combustível', report.fuel ?? 'Indisponível na fonte'],
+    ['Chassi', report.chassis],
+  ].filter(([, value]) => typeof value === 'string' && value.trim());
+  const values = (report.fipe ?? [])
+    .flatMap(row => {
+      const month = monthKey(row.month);
+      return month && Number.isSafeInteger(row.priceCents) && row.priceCents > 0
+        ? [{ month, priceCents: row.priceCents }] : [];
+    })
+    .sort((left, right) => right.month.localeCompare(left.month));
+
+  return <>
+    <Card className="space-y-3">
+      <h3 className="font-bold">Dados complementares</h3>
+      <dl className="grid gap-3 sm:grid-cols-3">
+        {details.map(([label, value]) => <div key={label} className="min-w-0">
+          <dt className="text-sm text-slate-600">{label}</dt>
+          <dd className="font-semibold wrap-break-word">{value}</dd>
+        </div>)}
+      </dl>
+    </Card>
+    <Card className="space-y-3">
+      <h3 className="font-bold">Referências FIPE</h3>
+      {values.length ? <>
+        <p className="text-sm text-slate-600">Referência mais recente disponível · {values[0].month}</p>
+        <p className="text-xl font-bold">{money(values[0].priceCents)}</p>
+        {values.length > 1 && <dl className="space-y-2 border-t border-slate-200 pt-3">
+          {values.slice(1).map((row, index) => <div key={row.month + '-' + index} className="flex flex-wrap justify-between gap-x-3 text-sm">
+            <dt className="text-slate-600">{row.month}</dt>
+            <dd className="font-semibold">{money(row.priceCents)}</dd>
+          </div>)}
+        </dl>}
+      </> : <p className="text-sm text-slate-600">Referência indisponível para este veículo.</p>}
+    </Card>
+  </>;
+}
+
+export function ReportDocument({ id, title, heading: Heading = 'h2', report, details, evidence = true, commercialV1, children }: {
   id?: string;
   title: string;
   heading?: 'h1' | 'h2' | 'h3';
   report: ReportData;
   details?: boolean;
   evidence?: boolean;
+  commercialV1?: boolean;
   children?: ReactNode;
 }) {
   const section = useRef<HTMLElement>(null);
@@ -72,8 +123,8 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, det
           )}
         </Card>
       ) : <Card><p>Identificação indisponível para este relatório.</p></Card>}
-      {details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
-      {evidence && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} />}
+      {commercialV1 ? <CompleteReportDetails report={report} /> : details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
+      {evidence && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} commercialV1={commercialV1} />}
     </section>
   );
 }

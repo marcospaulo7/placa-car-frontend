@@ -6,16 +6,10 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { PlateInput } from '../../components/ui/vehicle-plate';
 import { TurnstileWidget } from '../access/turnstile-widget';
+import { coveredFeatures, type Coverage } from './commercial-coverage';
 
-type Vehicle = { plate: string; make: string; model: string; year: number; color?: string; fuel?: string; city?: string; state?: string };
+type Vehicle = { plate: string; make: string; model: string; year: number };
 type Preview = { kind: 'identified'; vehicle: Vehicle } | { kind: 'unavailable' | 'not_found' | 'limited' };
-
-const historyCategories = [
-  { name: 'Leilão', description: 'Passagens por leilão registradas pelas fontes consultadas.' },
-  { name: 'Sinistro', description: 'Ocorrências de sinistro disponíveis nas fontes consultadas.' },
-  { name: 'Roubo ou furto', description: 'Registros de roubo ou furto cobertos pelo relatório.' },
-  { name: 'Restrições', description: 'Restrições informadas pelas fontes disponíveis.' },
-];
 
 const messages = {
   unavailable: 'A identificação gratuita está temporariamente indisponível.',
@@ -23,10 +17,11 @@ const messages = {
   limited: 'O limite de consultas gratuitas foi atingido. Tente novamente mais tarde.',
 };
 
-export function VehiclePreview({ siteKey, locked = false, plansId, onChange, onResult }: {
+export function VehiclePreview({ siteKey, locked = false, plansId, coverage, onChange, onResult }: {
   siteKey: string;
   locked?: boolean;
   plansId?: string;
+  coverage?: readonly Coverage[];
   onChange: () => void;
   onResult: (plate: string, receipt?: string) => void;
 }) {
@@ -106,8 +101,8 @@ export function VehiclePreview({ siteKey, locked = false, plansId, onChange, onR
   const vehicle = result?.kind === 'identified' ? result.vehicle : undefined;
   const data = vehicle ? [
     ['Placa', vehicle.plate], ['Marca', vehicle.make], ['Modelo', vehicle.model], ['Ano-modelo', vehicle.year],
-    ['Cor', vehicle.color], ['Combustível', vehicle.fuel], ['Registro', [vehicle.city, vehicle.state].filter(Boolean).join(' / ')],
   ].filter(([, value]) => Boolean(value)) : [];
+  const categories = coveredFeatures(coverage);
 
   return <div className="space-y-4">
     <form method="post" onSubmit={preview} className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -148,11 +143,11 @@ export function VehiclePreview({ siteKey, locked = false, plansId, onChange, onR
             </div>)}
           </dl>
         : <p role="status">{messages[result.kind]}</p>}
-      <div className="space-y-2 border-t border-slate-200 pt-4">
-        <h3 className="text-sm font-semibold">Informações do relatório</h3>
-        <p className="text-sm text-slate-600">Estas categorias dependem da cobertura das fontes do plano contratado.</p>
+      {categories.length > 0 && <div className="space-y-2 border-t border-slate-200 pt-4">
+        <h3 className="text-sm font-semibold">Dados do relatório Completo</h3>
+        <p className="text-sm text-slate-600">O conteúdo disponível depende da cobertura das fontes para a placa consultada.</p>
         <ul className="grid gap-2 sm:grid-cols-2">
-          {historyCategories.map(category => {
+          {categories.map(category => {
             const content = <>
               <span className="flex items-center gap-2 font-semibold"><LockKeyhole size={16} aria-hidden="true" />{category.name}</span>
               <span className="text-sm leading-snug text-slate-600">{category.description}</span>
@@ -163,9 +158,9 @@ export function VehiclePreview({ siteKey, locked = false, plansId, onChange, onR
               : <div className="grid h-full gap-1 rounded-lg border border-slate-200 bg-canvas p-3">{content}</div>}</li>;
           })}
         </ul>
-      </div>
+      </div>}
       {plansId
-        ? <Button asChild><a href={'#' + plansId} onClick={openPlans}>Ver planos para desbloquear o relatório</a></Button>
+        ? <Button asChild><a href={'#' + plansId} onClick={openPlans}>Ver oferta do relatório</a></Button>
         : <p className="text-sm text-slate-600">A compra de relatórios está temporariamente indisponível.</p>}
     </Card>}
   </div>;

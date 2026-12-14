@@ -98,3 +98,16 @@ A documentação mostra exemplos com três centavos. Isso não comprova tarifa d
 | Pausa e rollback | Desabilitar `VEHICLE_PREVIEW_ENABLED` para interromper novas prévias, preservando checkout pago. Para pausar V1, desligar `GUEST_COMMERCIAL_V1_ENABLED` ou a liberação comercial. Manter webhook, worker, migrações aditivas e acesso de e-mail de quem já comprou. Após emitir pedidos V1, usar flags para reversão, preservando o backend capaz de lê-los. |
 
 As contas de fornecedor, os segredos e as flags novas deverão ser configurados separadamente do deploy. Implantar o backend com as migrações 018–020 antes do frontend. Confirmar healthcheck, catálogo vigente e que as flags novas continuam desligadas.
+
+## Finalização comercial — 2026-12-11
+
+Este escopo substitui as decisões anteriores sobre fornecedor preferencial, teto diário e nome da oferta paga.
+
+- **Gratuito (R$ 0,00).** Somente placa, marca, modelo e ano. Identificação com Placadata por padrão. Selecionar `VEHICLE_PREVIEW_PROVIDER=api_placas` somente quando houver aprovação e saldo contratados. Chave da alternativa: `API_PLACAS_KEY`. Uma chamada por tentativa tarifável, sem fallback ou repetição automática.
+- **Completo (R$ 12,90).** Reutiliza o SKU `provenance`. A venda exige oferta configurada, e-mail verificado, capacidade e custos liberados. O webhook confirma o pagamento antes do processamento. O catálogo legado continua disponível às leituras de pedidos anteriores.
+- **Dados.** A cobertura de chassi exige licença específica e revisão da base de tratamento. O novo relatório descarta dados de proprietário, documentos, RENAVAM, débitos, multas e restrições. Ausência, indisponibilidade e falta de cobertura são estados diferentes.
+- **Limites.** Teto diário de 500 centavos para o Gratuito, com orçamento mensal configurável. O saldo aproximado informado precisa de um valor conciliado antes da ativação. A reserva preserva capacidade de entrega dos pedidos já vendidos. Cache de respostas fica desligado até autorização.
+- **Ativação gradual.** Manter a autenticação por e-mail e o acesso legado. Habilitar cada oferta quando seus pré-requisitos estiverem satisfeitos. Confirmar os serviços no Railway e verificar readiness e catálogo por GET. A validação comercial com pagamentos ou chamadas tarifadas cabe ao responsável.
+- **Reversão.** Para pausar, desligar a prévia e a oferta paga por seus respectivos controles, mantendo conciliação, geração de pedidos já pagos e acesso aos relatórios. Para reverter código, retomar os deploys anteriores registrados no Railway após avaliar os pedidos criados e a compatibilidade de schema. Preservar as migrações aditivas e os dados.
+
+O ingresso HTTP do Railway documenta `X-Real-IP` como identificação do endereço remoto. O BFF usa um cabeçalho de ingresso confiável e um segredo compartilhado com o backend para enviar os metadados assinados. O backend valida o widget Turnstile antes de reservar custo. [Especificação do ingresso Railway](https://docs.railway.com/networking/public-networking/specs-and-limits#limits)

@@ -7,7 +7,7 @@ const sections = [
 ] as const;
 
 export type ReportEvidenceData = Partial<Record<(typeof sections)[number][0] | 'recall', Evidence>>;
-type EvidenceStatus = 'found' | 'not_found' | 'unavailable';
+type EvidenceStatus = 'found' | 'not_found' | 'unavailable' | 'not_covered';
 
 const indicators = {
   found: {
@@ -24,6 +24,13 @@ const indicators = {
     color: 'bg-teal-50 text-teal-900',
     priority: 1,
   },
+  not_covered: {
+    label: 'Fora da cobertura da fonte',
+    summary: 'Fora da cobertura',
+    icon: CircleHelp,
+    color: 'bg-slate-100 text-slate-700',
+    priority: 3,
+  },
   unavailable: {
     label: 'Informação indisponível',
     summary: 'Indisponíveis',
@@ -36,7 +43,7 @@ const indicators = {
 const statuses = ['found', 'not_found', 'unavailable'] as const;
 
 function evidenceStatus(status?: string): EvidenceStatus {
-  if (status === 'found' || status === 'not_found') return status;
+  if (status === 'found' || status === 'not_found' || status === 'not_covered') return status;
   return 'unavailable';
 }
 
@@ -45,9 +52,13 @@ function sourceLabel(source?: string) {
   if (source === 'credpro') return 'CredPro';
 }
 
-export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: ReportEvidenceData; heading?: 'h2' | 'h3' | 'h4' }) {
-  const counts = { found: 0, not_found: 0, unavailable: 0 };
-  const includedSections = report.recall ? [...sections, ['recall', 'Recall'] as const] : sections;
+export function ReportEvidence({ report, heading: Heading = 'h2', commercialV1 }: {
+  report: ReportEvidenceData; heading?: 'h2' | 'h3' | 'h4'; commercialV1?: boolean;
+}) {
+  const counts = { found: 0, not_found: 0, unavailable: 0, not_covered: 0 };
+  const includedSections = commercialV1
+    ? sections.filter(([key]) => key !== 'restrictions')
+    : report.recall ? [...sections, ['recall', 'Recall'] as const] : sections;
   const categories = includedSections.map(([key, label]) => {
     const item = report[key];
     const status = evidenceStatus(item?.status);
@@ -60,7 +71,7 @@ export function ReportEvidence({ report, heading: Heading = 'h2' }: { report: Re
       <Card className="space-y-3" aria-label="Resumo das categorias">
         <Heading className="text-lg font-bold">Resumo das categorias</Heading>
         <dl className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
-          {statuses.map(status => {
+          {(counts.not_covered ? [...statuses, 'not_covered' as const] : statuses).map(status => {
             const indicator = indicators[status];
             return (
               <div key={status} className={'rounded-xl px-3 py-3 ' + indicator.color}>

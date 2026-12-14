@@ -7,7 +7,7 @@ import { OwnerLookupForm } from '../features/consultations/owner-lookup-form';
 
 const benefits = [
   { icon: FileSearch, title: 'Identificação veicular', text: 'Confira os dados disponíveis para a placa informada, como marca, modelo e ano.' },
-  { icon: ShieldCheck, title: 'Histórico por categoria', text: 'Veja o que cada relatório disponível cobre, incluindo leilão, sinistro, roubo ou furto e restrições.' },
+  { icon: ShieldCheck, title: 'Histórico por categoria', text: 'Confira quais categorias o relatório disponível cobre para a sua consulta.' },
   { icon: WalletCards, title: 'Compra avulsa', text: 'Confira o plano e o valor antes de pagar pelo Mercado Pago.' },
 ];
 
