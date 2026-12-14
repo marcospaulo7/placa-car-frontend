@@ -275,3 +275,5 @@ Teto mensal de R$ 30,00 aprovado no plano. Capabilities informa a disponibilidad
 A home e a antiga rota pública de consulta convergem para Gratuito, Técnico e Completo. O BFF verifica a disponibilidade de prévia e Turnstile antes de mostrar o formulário. Após identificação, as categorias bloqueadas levam ao plano correspondente. Os preços pagos provisórios ficam ocultos. O histórico e a recuperação de pedidos anteriores continuam acessíveis. Analytics requer consentimento e fica desligado sem configuração privada.
 
 Validação do incremento consolidado: build e oito testes unitários passaram. A vitrine V2 inclui os três planos e recupera a jornada anterior quando o backend confirma rollback de flag. As compras novas continuam fechadas. Nenhuma chamada tarifada foi feita.
+
+Deploy verificado no Railway em `release/commercial-v1`, backend `ff0ae5c` e frontend `1f09b80`. Migrações 023 a 027 aplicadas. Readiness ok, catálogo consolidado com três planos indisponíveis e Minhas Consultas respondeu HTTP 200. A validação usou GETs e dados sintéticos.
