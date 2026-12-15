@@ -15,7 +15,7 @@ const questions = [
   ['O que preciso para consultar?', 'Informe uma placa brasileira no formato antigo ou Mercosul. As opções disponíveis aparecem na própria página.'],
   ['O que significa uma categoria bloqueada?', 'O cadeado indica o plano previsto para a categoria. A composição depende da cobertura confirmada. O bloqueio não indica que o veículo tenha uma ocorrência.'],
   ['Quando recebo o relatório?', 'Acompanhe o processamento em Minhas consultas após a confirmação do pagamento.'],
-  ['Como acesso minhas consultas depois?', 'Abra Minhas consultas. Para compras vinculadas ao e-mail, use o código temporário enviado ao endereço da compra. Para pedidos antigos, abra a opção Acessar pedido antigo.'],
+  ['Como acesso minhas consultas depois?', 'Abra Minhas consultas. Use o código temporário enviado ao e-mail que você informou na compra.'],
 ];
 
 export default function Home() {

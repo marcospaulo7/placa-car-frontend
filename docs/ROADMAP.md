@@ -98,3 +98,5 @@ Publicação verificada em 2026-12-14 com backend `0ef9faa` e frontend `54c7e64`
 | Persistência e cache por licença | Preparado | Confirmar aprovação de armazenamento, reutilização e TTL por categoria. |
 | Cotas e saldo | Implementado para a prévia | Conciliar saldo real e custo confirmado para reservar duas operações pagas. |
 | Observabilidade | Preparada | Configurar projeto PostHog e aprovar envio, dashboards e alertas. |
+
+- Minhas Consultas usa exclusivamente o e-mail verificado para pedidos avulsos. A entrada de código antigo foi removida. Pedidos sem vínculo com e-mail não aparecem no novo histórico.

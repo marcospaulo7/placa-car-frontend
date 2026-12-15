@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { PlateInput, VehiclePlate } from '../../components/ui/vehicle-plate';
-import { Input } from '../../components/ui/input';
 import { currentEmail, EmailAccess } from '../access/email-access';
 import { VehiclePreview } from './vehicle-preview';
 import { coveredFeatures, type Coverage } from './commercial-coverage';
@@ -14,13 +13,14 @@ import { ReportDocument, type ReportData } from '../reports/report-document';
 
 const names = { basic: 'Consulta básica', provenance: 'Procedência', complete: 'Completo' };
 type Product = keyof typeof names;
+type OrderProduct = Product | 'technical';
 type Offer = { kind: 'new' | 'upgrade'; orderId: string };
 type Plan = { code: Product; priceCents: number; coverage?: Coverage[] };
 type Order = {
-  id: string; plate: string; product: Product; status: string; createdAt: string; priceCents: number;
+  id: string; plate: string; product: OrderProduct; status: string; createdAt: string; priceCents: number;
   report?: ReportData; commercialV1?: boolean; generation?: string; canBuyAgain?: boolean; canUpgrade?: boolean; checkoutLink?: string;
 };
-type Checkout = { id: string; code?: string; url: string; priceCents: number };
+type Checkout = { id: string; url: string; priceCents: number };
 type ConfirmedOrder = Checkout & { plate: string; product: Product };
 
 class EmailRequired extends Error {}
@@ -43,7 +43,8 @@ async function post<T>(body: object, signal?: AbortSignal): Promise<T> {
   return response.json();
 }
 
-function productName(product: Product, commercialV1?: boolean) {
+function productName(product: OrderProduct, commercialV1?: boolean) {
+  if (product === 'technical') return 'Técnico';
   return commercialV1 && product === 'provenance' ? 'Completo' : names[product];
 }
 
@@ -195,18 +196,8 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
           <div><dt className="text-sm text-slate-600">Valor final</dt><dd className="text-xl font-bold">{money(checkout.priceCents)}</dd></div>
         </dl>
       </div>
-      {checkout.code ? (
-        <>
-          <label htmlFor="checkout-recovery" className="block font-bold">Salve o código antes de pagar</label>
-          <p>O código abre esta consulta por até 30 dias após a criação do pedido. Guarde-o para usar em outro navegador.</p>
-          <Input id="checkout-recovery" className="font-mono" value={checkout.code} readOnly onFocus={event => event.currentTarget.select()} />
-        </>
-      ) : <p>Acompanhe este pedido em Minhas consultas usando o e-mail confirmado.</p>}
+      <p>Acompanhe este pedido em Minhas consultas usando o e-mail confirmado.</p>
       <div className="flex flex-wrap gap-2">
-        {checkout.code && <Button variant="secondary" onClick={async () => {
-          try { await navigator.clipboard.writeText(checkout.code!); setMessage('Código copiado.'); }
-          catch { setMessage('Selecione o código e copie manualmente.'); }
-        }}>Copiar código</Button>}
         <Button variant="secondary" onClick={async () => {
           try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setMessage('Link de acompanhamento copiado.'); }
           catch { setMessage('Abra o acompanhamento e copie o endereço do navegador.'); }
@@ -312,14 +303,12 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
   const [purchase, setPurchase] = useState<'new' | 'upgrade'>();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const recoveryCode = useRef<string | null>(null);
   const selection = useRef(0);
   const historyRequest = useRef<AbortController | null>(null);
 
   const changeEmail = useCallback((value: string | null) => {
     selection.current++;
     historyRequest.current?.abort();
-    recoveryCode.current = null;
     setEmail(value);
     setOrders(undefined);
     setHistoryError(false);
@@ -340,7 +329,7 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
   }, []);
 
   useEffect(() => {
-    if (emailAuth === null || (emailAuth && email === undefined)) return;
+    if (!emailAuth || !email) return;
     const controller = new AbortController();
     historyRequest.current = controller;
     const current = selection.current;
@@ -365,16 +354,15 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
     return () => controller.abort();
   }, [initialOrder, email, emailAuth]);
 
-  async function open(input: { orderId: string } | { code: string }) {
+  async function open(input: { orderId: string }) {
     if (busy) return;
     const current = ++selection.current;
     setBusy(true);
-    recoveryCode.current = 'code' in input ? input.code : null;
     setSelected(null);
     setPurchase(undefined);
     setMessage('');
     try {
-      const result = await post<Order>({ action: 'code' in input ? 'recover' : 'view', ...input });
+      const result = await post<Order>({ action: 'view', ...input });
       if (selection.current === current) setSelected(result);
     } catch (error) {
       if (selection.current === current) setMessage(error instanceof Error ? error.message : 'Não foi possível abrir a consulta.');
@@ -385,8 +373,9 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
 
   return <>
     {emailAuth && <EmailAccess email={email} onChange={changeEmail} />}
-    <Card className="space-y-3">
-      <h2 className="text-xl font-bold">{email ? 'Suas consultas' : 'Neste navegador'}</h2>
+    {emailAuth === false && <p role="status">O acesso por e-mail está temporariamente indisponível.</p>}
+    {email && <Card className="space-y-3">
+      <h2 className="text-xl font-bold">Suas consultas</h2>
       {historyError ? <p role="alert">Não foi possível carregar o histórico.</p>
         : !orders ? <p role="status">Carregando histórico…</p> : orders.length ? <ul className="divide-y divide-slate-200">
         {orders.map(order => <li key={order.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
@@ -401,28 +390,8 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
           )}>{statusLabel(order)}</span>
           <Button disabled={busy} variant="secondary" onClick={() => void open({ orderId: order.id })}>{order.status === 'ready' ? 'Abrir resultado' : 'Acompanhar'}</Button>
         </li>)}
-      </ul> : <p>{email ? 'Nenhuma consulta disponível para este acesso.' : 'Nenhuma consulta disponível neste navegador.'}</p>}
-      {!email && Boolean(orders?.length) && <Button variant="secondary" disabled={busy} onClick={async () => {
-        ++selection.current;
-        try {
-          await post({ action: 'forget' });
-          setSelected(null); setOrders([]); setPurchase(undefined); setMessage('Acesso removido deste navegador.');
-          window.history.replaceState(null, '', '/minhas-consultas');
-        } catch (error) { setMessage((error as Error).message); }
-      }}>Remover acesso deste navegador</Button>}
-    </Card>
-    <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-      <summary className="cursor-pointer text-sm font-semibold text-brand-700">Acessar pedido antigo</summary>
-      <form method="post" className="mt-4 grid gap-3" onSubmit={event => {
-        event.preventDefault();
-        const code = (event.currentTarget.querySelector<HTMLInputElement>('#guest-code')?.value ?? '').trim();
-        void open({ code });
-      }}>
-        <label className="font-semibold" htmlFor="guest-code">Código do pedido antigo</label>
-        <Input id="guest-code" required autoComplete="off" maxLength={43} />
-        <Button type="submit" variant="secondary" disabled={busy}>Abrir consulta</Button>
-      </form>
-    </details>
+      </ul> : <p>Nenhuma consulta disponível para este e-mail.</p>}
+    </Card>}
     <p role="status" className="empty:sr-only">{message || (busy ? 'Carregando consulta…' : '')}</p>
     {selected && <Card className="space-y-4">
       <h2 className="text-xl font-bold">{productName(selected.product, selected.commercialV1)} · {selected.plate}</h2>
@@ -432,8 +401,7 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
         ? <ReportDocument title="Resultado" report={selected.report} commercialV1={selected.commercialV1} details evidence={selected.product !== 'basic'}>
             {!selected.report.vehicleIdentity && !selected.report.vehicleDetails && <p>Placa consultada {selected.plate}</p>}
           </ReportDocument>
-        : !['failed', 'refunded'].includes(selected.status) && <Button disabled={busy} variant="secondary" onClick={() => void open(recoveryCode.current
-            ? { code: recoveryCode.current } : { orderId: selected.id })}>Atualizar status</Button>}
+        : !['failed', 'refunded'].includes(selected.status) && <Button disabled={busy} variant="secondary" onClick={() => void open({ orderId: selected.id })}>Atualizar status</Button>}
       {selected.canBuyAgain && <div className="flex flex-wrap gap-2">
         <Button onClick={() => setPurchase('new')}>Consultar outra placa com 12% de desconto</Button>
         {(selected.canUpgrade ?? selected.product === 'basic') && <Button variant="secondary" onClick={() => setPurchase('upgrade')}>Ver upgrade com abatimento</Button>}

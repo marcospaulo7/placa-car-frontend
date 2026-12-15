@@ -21,17 +21,11 @@ async function forward(request?: Request) {
     const body = await readSmallJson(request);
     if (!body) return Response.json({ code: 'INVALID_REQUEST' }, { headers, status: 400 });
     const jar = await cookies();
-    if (body.action === 'forget') {
-      jar.delete(cookie);
-      return Response.json({ ok: true }, { headers });
-    }
     const existing = jar.get(cookie)?.value;
-    const session = existing && /^[A-Za-z0-9_-]{43}$/.test(existing) ? existing : randomBytes(32).toString('base64url');
-    if (body.action !== 'recover') {
-      jar.set(cookie, session, {
-        httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 30 * 86400,
-      });
-    }
+    const session = existing && sessionPattern.test(existing) ? existing : randomBytes(32).toString('base64url');
+    jar.set(cookie, session, {
+      httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 30 * 86400,
+    });
     const emailSession = jar.get(emailCookie)?.value;
     const analyticsSession = process.env.FEATURE_POSTHOG_ENABLED === 'true' && request.headers.get('dnt') !== '1'
       ? await readAnalyticsSession() : undefined;

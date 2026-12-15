@@ -9,11 +9,14 @@ import { money, VehicleSummary, type Vehicle } from '../consultations/vehicle-su
 import { ReportEvidence, type ReportEvidenceData } from './report-evidence';
 
 type VehicleIdentity = Pick<Vehicle, 'plate' | 'make' | 'model' | 'year'> & {
+  manufactureYear?: number;
   source?: 'placadata' | 'credpro';
   consultedAt?: string;
 };
 
 export type ReportData = ReportEvidenceData & {
+  plan?: 'technical';
+  technical?: Record<string, string>;
   vehicleIdentity?: VehicleIdentity;
   vehicleDetails?: Vehicle;
   color?: string;
@@ -31,12 +34,28 @@ function monthKey(value: string) {
   return '';
 }
 
-function CompleteReportDetails({ report }: { report: ReportData }) {
+const technicalLabels = {
+  potencia: 'Potência',
+  cilindrada: 'Cilindrada',
+  combustivel: 'Combustível',
+  cambio: 'Câmbio',
+  transmissao: 'Transmissão',
+  consumo: 'Consumo',
+  torque: 'Torque',
+  potenciaMaxima: 'Potência máxima',
+  torqueMaximo: 'Torque máximo',
+};
+
+function CommercialReportDetails({ report, technical }: { report: ReportData; technical: boolean }) {
   const details = [
     ['Cor', report.color ?? 'Indisponível na fonte'],
     ['Combustível', report.fuel ?? 'Indisponível na fonte'],
-    ['Chassi', report.chassis],
+    ['Chassi', technical ? undefined : report.chassis],
   ].filter(([, value]) => typeof value === 'string' && value.trim());
+  const specifications = technical ? Object.entries(technicalLabels).flatMap(([key, label]) => {
+    const value = report.technical?.[key];
+    return typeof value === 'string' && value.trim() ? [{ label, value }] : [];
+  }) : [];
   const values = (report.fipe ?? [])
     .flatMap(row => {
       const month = monthKey(row.month);
@@ -55,6 +74,15 @@ function CompleteReportDetails({ report }: { report: ReportData }) {
         </div>)}
       </dl>
     </Card>
+    {technical && <Card className="space-y-3">
+      <h3 className="font-bold">Ficha técnica</h3>
+      {specifications.length ? <dl className="grid gap-3 sm:grid-cols-2">
+        {specifications.map(({ label, value }) => <div key={label} className="min-w-0">
+          <dt className="text-sm text-slate-600">{label}</dt>
+          <dd className="font-semibold wrap-break-word">{value}</dd>
+        </div>)}
+      </dl> : <p className="text-sm text-slate-600">Ficha técnica indisponível na fonte.</p>}
+    </Card>}
     <Card className="space-y-3">
       <h3 className="font-bold">Referências FIPE</h3>
       {values.length ? <>
@@ -84,6 +112,7 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, det
   const section = useRef<HTMLElement>(null);
   const headingId = useId();
   const { vehicleIdentity, vehicleDetails } = report;
+  const technical = report.plan === 'technical';
   const vehicle = vehicleIdentity ?? vehicleDetails;
   const source = vehicleIdentity?.source;
   const date = vehicleIdentity?.consultedAt;
@@ -117,14 +146,15 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, det
           <p className="font-semibold">{vehicle.make} {vehicle.model}</p>
           <VehiclePlate plate={vehicle.plate} />
           <p className="text-sm">Ano-modelo {vehicle.year}</p>
+          {vehicleIdentity?.manufactureYear && <p className="text-sm">Ano de fabricação {vehicleIdentity.manufactureYear}</p>}
           {source && <p className="text-sm text-slate-600">Fonte da identificação: {sourceNames[source]}</p>}
           {date && Number.isFinite(timestamp) && (
             <p className="text-sm text-slate-600">Consulta iniciada em <time dateTime={date}>{dateFormat.format(timestamp)}</time></p>
           )}
         </Card>
       ) : <Card><p>Identificação indisponível para este relatório.</p></Card>}
-      {commercialV1 ? <CompleteReportDetails report={report} /> : details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
-      {evidence && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} commercialV1={commercialV1} />}
+      {technical || commercialV1 ? <CommercialReportDetails report={report} technical={technical} /> : details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
+      {evidence && !technical && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} commercialV1={commercialV1} />}
     </section>
   );
 }

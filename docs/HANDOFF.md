@@ -277,3 +277,9 @@ A home e a antiga rota pública de consulta convergem para Gratuito, Técnico e 
 Validação do incremento consolidado: build e oito testes unitários passaram. A vitrine V2 inclui os três planos e recupera a jornada anterior quando o backend confirma rollback de flag. As compras novas continuam fechadas. Nenhuma chamada tarifada foi feita.
 
 Deploy verificado no Railway em `release/commercial-v1`, backend `ff0ae5c` e frontend `1f09b80`. Migrações 023 a 027 aplicadas. Readiness ok, catálogo consolidado com três planos indisponíveis e Minhas Consultas respondeu HTTP 200. A validação usou GETs e dados sintéticos.
+
+### Minhas Consultas por e-mail
+
+O acesso a pedidos avulsos agora exige sessão do e-mail verificado. Foram retirados o formulário de código antigo, a operação de recuperação correspondente e o acesso baseado só no navegador. Novos pedidos avulsos exigem e-mail verificado. Pedidos antigos sem vínculo com e-mail não são atribuídos automaticamente e os registros existentes foram preservados.
+
+Minhas Consultas reconhece o SKU Técnico e apresenta o relatório e PDF após aprovação de acesso por e-mail. A liberação do checkout continua dependente da validação comercial.
