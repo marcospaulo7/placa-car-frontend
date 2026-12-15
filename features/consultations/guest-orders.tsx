@@ -1,5 +1,6 @@
 'use client';
 
+import { trackCommerceEvent } from '../../lib/analytics/commerce';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Card } from '../../components/ui/card';
@@ -20,12 +21,13 @@ type Order = {
   id: string; plate: string; product: OrderProduct; status: string; createdAt: string; priceCents: number;
   report?: ReportData; commercialV1?: boolean; generation?: string; canBuyAgain?: boolean; canUpgrade?: boolean; checkoutLink?: string;
 };
-type Checkout = { id: string; url: string; priceCents: number };
-type ConfirmedOrder = Checkout & { plate: string; product: Product };
+export type Checkout = { id: string; url: string; priceCents: number };
+type ConfirmedOrder = Checkout & { plate: string; product: OrderProduct };
 
-class EmailRequired extends Error {}
+export class EmailRequired extends Error {}
+export class CheckoutPriceChanged extends Error {}
 
-async function post<T>(body: object, signal?: AbortSignal): Promise<T> {
+export async function postGuestOrder<T>(body: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch('/api/guest-orders', {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal,
   });
@@ -34,6 +36,10 @@ async function post<T>(body: object, signal?: AbortSignal): Promise<T> {
     if (response.status === 429) throw Error('Muitas tentativas. Aguarde um minuto.');
     const reason = await response.json().catch(() => null);
     if (response.status === 401 && reason?.code === 'EMAIL_AUTH_REQUIRED') throw new EmailRequired('Confirme seu e-mail para continuar.');
+    if (response.status === 409 && reason?.code === 'PRICE_CHANGED') {
+      throw new CheckoutPriceChanged('O preço do plano mudou. Confira o valor atualizado antes de continuar.');
+    }
+    if (reason?.code === 'CHECKOUT_DISABLED') throw Error('A compra deste relatório está temporariamente indisponível.');
     if (reason?.code === 'PREVIEW_REQUIRED') throw Error('Faça uma nova identificação gratuita desta placa para continuar.');
     if (reason?.code === 'GUEST_CAPACITY_UNAVAILABLE') {
       throw Error('O limite de consultas foi atingido. Tente mais tarde. Nenhum pagamento foi iniciado.');
@@ -56,6 +62,34 @@ function statusLabel(order: Order) {
   if (order.status === 'pending') return 'Aguardando pagamento';
   return 'Em processamento';
 }
+
+export function GuestCheckoutConfirmation({ checkout, commercialV1, onBack }: {
+  checkout: ConfirmedOrder; commercialV1?: boolean; onBack: () => void;
+}) {
+  const [message, setMessage] = useState('');
+    const path = '/minhas-consultas?pedido=' + checkout.id;
+    return <Card className="space-y-4 text-brand-900">
+      <div className="space-y-3">
+        <h2 className="text-2xl font-extrabold tracking-tight">Confirme seu pedido</h2>
+        <VehiclePlate plate={checkout.plate} />
+        <dl className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas p-3">
+          <div><dt className="text-sm text-slate-600">Consulta</dt><dd className="font-semibold">{productName(checkout.product, commercialV1)}</dd></div>
+          <div><dt className="text-sm text-slate-600">Valor final</dt><dd className="text-xl font-bold">{money(checkout.priceCents)}</dd></div>
+        </dl>
+      </div>
+      <p>Acompanhe este pedido em Minhas consultas usando o e-mail confirmado.</p>
+      <div className="flex flex-wrap gap-2">
+        <Button variant="secondary" onClick={async () => {
+          try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setMessage('Link de acompanhamento copiado.'); }
+          catch { setMessage('Abra o acompanhamento e copie o endereço do navegador.'); }
+        }}>Copiar link</Button>
+        <Button asChild variant="secondary"><Link href={path}>Acompanhar pedido</Link></Button>
+        <Button asChild><a href={checkout.url}>Pagar no Mercado Pago</a></Button>
+      </div>
+      <Button variant="ghost" onClick={onBack}>Voltar</Button>
+      <p role="status" className="empty:sr-only">{message}</p>
+    </Card>;
+  }
 
 export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline = false }: {
   fallback?: React.ReactNode; offer?: Offer; fixedPlate?: string; paidCents?: number;
@@ -157,6 +191,7 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
       setMessage('Faça uma identificação gratuita desta placa para continuar.');
       return;
     }
+    trackCommerceEvent('plan_selected', { plan: commercialV1 ? 'full' : product });
     if ((commercialV1 || emailAccess) && !email) {
       setShowAccess(true);
       setMessage(emailAuth ? 'Confirme seu e-mail para continuar.' : 'O acesso por e-mail está temporariamente indisponível.');
@@ -171,7 +206,7 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
     }
     try {
       const previewReceipt = preview?.plate === plate ? preview.receipt : undefined;
-      const order = await post<Checkout>({ action: 'checkout', plate, product, offer, previewReceipt, key: attempt.current.key });
+      const order = await postGuestOrder<Checkout>({ action: 'checkout', plate, product, offer, previewReceipt, key: attempt.current.key });
       setCheckout({ ...order, plate, product: product as Product });
     } catch (error) {
       if (error instanceof EmailRequired) {
@@ -185,30 +220,8 @@ export function GuestOrderForm({ fallback, offer, fixedPlate, paidCents, inline 
     }
   }
 
-  if (checkout) {
-    const path = '/minhas-consultas?pedido=' + checkout.id;
-    return <Card className="space-y-4 text-brand-900">
-      <div className="space-y-3">
-        <h2 className="text-2xl font-extrabold tracking-tight">Confirme seu pedido</h2>
-        <VehiclePlate plate={checkout.plate} />
-        <dl className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-canvas p-3">
-          <div><dt className="text-sm text-slate-600">Consulta</dt><dd className="font-semibold">{productName(checkout.product, commercialV1)}</dd></div>
-          <div><dt className="text-sm text-slate-600">Valor final</dt><dd className="text-xl font-bold">{money(checkout.priceCents)}</dd></div>
-        </dl>
-      </div>
-      <p>Acompanhe este pedido em Minhas consultas usando o e-mail confirmado.</p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" onClick={async () => {
-          try { await navigator.clipboard.writeText(new URL(path, window.location.origin).href); setMessage('Link de acompanhamento copiado.'); }
-          catch { setMessage('Abra o acompanhamento e copie o endereço do navegador.'); }
-        }}>Copiar link</Button>
-        <Button asChild variant="secondary"><Link href={path}>Acompanhar pedido</Link></Button>
-        <Button asChild><a href={checkout.url}>Pagar no Mercado Pago</a></Button>
-      </div>
-      <Button variant="ghost" onClick={() => { setCheckout(null); setMessage(''); }}>Voltar à escolha da placa</Button>
-      <p role="status" className="empty:sr-only">{message}</p>
-    </Card>;
-  }
+  if (checkout) return <GuestCheckoutConfirmation checkout={checkout} commercialV1={commercialV1}
+    onBack={() => { setCheckout(null); setMessage(''); }} />;
   if (plans === null || previewSiteKey === undefined) return <p role="status">Carregando opções…</p>;
   const previewFirst = Boolean(previewSiteKey && !offer);
   const plansId = 'escolher-consulta';
@@ -336,12 +349,13 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
     async function load() {
       let listed = false;
       try {
-        const list = await post<{ orders: Order[] }>({ action: 'history' }, controller.signal);
+        const list = await postGuestOrder<{ orders: Order[] }>({ action: 'history' }, controller.signal);
         if (controller.signal.aborted) return;
         setOrders(list.orders);
+        trackCommerceEvent('my_reports_accessed');
         listed = true;
         if (initialOrder && selection.current === current) {
-          const result = await post<Order>({ action: 'view', orderId: initialOrder }, controller.signal);
+          const result = await postGuestOrder<Order>({ action: 'view', orderId: initialOrder }, controller.signal);
           if (!controller.signal.aborted && selection.current === current) setSelected(result);
         }
       } catch (error) {
@@ -362,7 +376,7 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
     setPurchase(undefined);
     setMessage('');
     try {
-      const result = await post<Order>({ action: 'view', ...input });
+      const result = await postGuestOrder<Order>({ action: 'view', ...input });
       if (selection.current === current) setSelected(result);
     } catch (error) {
       if (selection.current === current) setMessage(error instanceof Error ? error.message : 'Não foi possível abrir a consulta.');

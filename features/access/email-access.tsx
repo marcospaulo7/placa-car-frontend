@@ -1,5 +1,6 @@
 'use client';
 
+import { trackCommerceEvent } from '../../lib/analytics/commerce';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
@@ -46,6 +47,7 @@ export function EmailAccess({ email, onChange }: { email: string | null | undefi
     setBusy(true);
     setMessage('');
     try {
+      if (!requested) trackCommerceEvent('email_auth_started');
       const response = await auth(requested ? { action: 'verify', email: address, code } : { action: 'request', email: address });
       if (!response.ok) {
         setMessage(response.status === 429 ? 'Aguarde antes de tentar novamente.'

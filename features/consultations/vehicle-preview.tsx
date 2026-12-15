@@ -177,7 +177,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
           {reportPlanLinks.map(({ category, name, plan }) => <li key={name}>
             <a href={'#' + plan.headingId} onClick={event => {
               trackCommerceEvent('locked_field_clicked', { category, plan: plan.code });
-              trackCommerceEvent(plan.code === 'technical' ? 'technical_report_cta_clicked' : 'full_report_cta_clicked', { plan: plan.code });
+              trackCommerceEvent('report_cta_clicked', { category, plan: plan.code });
               openPlans(event);
             }}
               className="grid h-full gap-1 rounded-lg border border-slate-200 bg-canvas p-3 hover:border-brand-700 hover:underline">

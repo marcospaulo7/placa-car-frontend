@@ -283,3 +283,7 @@ Deploy verificado no Railway em `release/commercial-v1`, backend `ff0ae5c` e fro
 O acesso a pedidos avulsos agora exige sessão do e-mail verificado. Foram retirados o formulário de código antigo, a operação de recuperação correspondente e o acesso baseado só no navegador. Novos pedidos avulsos exigem e-mail verificado. Pedidos antigos sem vínculo com e-mail não são atribuídos automaticamente e os registros existentes foram preservados.
 
 Minhas Consultas reconhece o SKU Técnico e apresenta o relatório e PDF após aprovação de acesso por e-mail. A liberação do checkout continua dependente da validação comercial.
+
+O checkout Técnico está integrado à home quando a capability, o preço e a sessão por e-mail forem válidos. Preserva a placa e o recibo da identificação, revalida o preço antes de mostrar o link de pagamento e permanece indisponível enquanto o backend impedir vendas.
+
+Validação da finalização operacional: build e oito testes offline aprovados. As ofertas seguem sujeitas aos controles comerciais. Sem pagamento real, recarga ou consulta tarifada.

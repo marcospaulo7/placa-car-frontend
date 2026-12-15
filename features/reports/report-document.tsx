@@ -1,5 +1,6 @@
 'use client';
 
+import { trackCommerceEvent } from '../../lib/analytics/commerce';
 import { useId, useRef, type ReactNode } from 'react';
 import { Printer } from 'lucide-react';
 import { Button } from '../../components/ui/button';
@@ -123,6 +124,7 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, det
     if (!document) return;
     document.setAttribute('data-print-selected', '');
     window.addEventListener('afterprint', () => document.removeAttribute('data-print-selected'), { once: true });
+    trackCommerceEvent('report_downloaded');
     window.print();
   }
 

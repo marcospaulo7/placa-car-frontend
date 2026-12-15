@@ -1,0 +1,62 @@
+'use client';
+
+import { useCallback, useRef, useState, type FormEvent } from 'react';
+import { Button } from '../../components/ui/button';
+import { Card } from '../../components/ui/card';
+import { EmailAccess } from '../access/email-access';
+import { CheckoutPriceChanged, EmailRequired, GuestCheckoutConfirmation, postGuestOrder, type Checkout } from './guest-orders';
+import { money } from './vehicle-summary';
+
+export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose, onPriceChanged, checkoutKey }: {
+  plate: string; receipt: string; priceCents: number; onBusy: (busy: boolean) => void; onClose: () => void;
+  onPriceChanged: () => Promise<void>;
+  checkoutKey: (email: string, price: number) => string;
+}) {
+  const [email, setEmail] = useState<string | null>();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [checkout, setCheckout] = useState<Checkout>();
+  const submitting = useRef(false);
+  const onEmailChange = useCallback((value: string | null) => {
+    setEmail(value);
+    if (value) setMessage('');
+  }, []);
+
+  async function create(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!email || submitting.current) return;
+    submitting.current = true;
+    setBusy(true);
+    onBusy(true);
+    setMessage('');
+    try {
+      const key = checkoutKey(email, priceCents);
+      const order = await postGuestOrder<Checkout>({
+        action: 'checkout', product: 'technical', plate, previewReceipt: receipt, expectedPriceCents: priceCents, key,
+      });
+      setCheckout(order);
+    } catch (error) {
+      if (error instanceof EmailRequired) setEmail(null);
+      if (error instanceof CheckoutPriceChanged) await onPriceChanged();
+      setMessage(error instanceof Error ? error.message : 'Não foi possível preparar o pedido.');
+    } finally {
+      submitting.current = false;
+      setBusy(false);
+      onBusy(false);
+    }
+  }
+
+  if (checkout) return <GuestCheckoutConfirmation checkout={{ ...checkout, plate, product: 'technical' }}
+    onBack={onClose} />;
+
+  return <Card className="space-y-4" aria-label="Preparar pedido Técnico">
+    <h3 className="text-xl font-bold">Relatório Técnico · {money(priceCents)}</h3>
+    <p className="text-sm text-slate-700">Placa {plate}. Confirme seu e-mail para acessar o pedido e o relatório.</p>
+    {!busy && <EmailAccess email={email} onChange={onEmailChange} />}
+    <form onSubmit={create} className="flex flex-wrap gap-2">
+      <Button type="submit" disabled={busy || !email}>{busy ? 'Preparando pedido…' : 'Continuar para pagamento'}</Button>
+      <Button variant="ghost" type="button" disabled={busy} onClick={onClose}>Voltar aos planos</Button>
+    </form>
+    <p role="alert" className="text-sm text-red-800 empty:sr-only">{message}</p>
+  </Card>;
+}

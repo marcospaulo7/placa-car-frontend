@@ -6,7 +6,7 @@ const mediums = ['cpc', 'paid', 'paid_search', 'paid_social', 'organic', 'social
 export const commerceConsentEvent = 'placa-car:analytics-consent';
 type BrowserCommerceEvent =
   'landing_page_viewed' | 'vehicle_preview_started' | 'vehicle_preview_completed' | 'vehicle_preview_failed' |
-  'locked_field_clicked' | 'technical_report_cta_clicked' | 'full_report_cta_clicked' | 'plan_selected' |
+  'locked_field_clicked' | 'report_cta_clicked' | 'technical_report_cta_clicked' | 'full_report_cta_clicked' | 'plan_selected' |
   'email_auth_started' | 'report_downloaded' | 'my_reports_accessed' | 'feature_unavailable_viewed';
 
 function acquisition() {

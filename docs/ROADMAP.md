@@ -100,3 +100,5 @@ Publicação verificada em 2026-12-14 com backend `0ef9faa` e frontend `54c7e64`
 | Observabilidade | Preparada | Configurar projeto PostHog e aprovar envio, dashboards e alertas. |
 
 - Minhas Consultas usa exclusivamente o e-mail verificado para pedidos avulsos. A entrada de código antigo foi removida. Pedidos sem vínculo com e-mail não aparecem no novo histórico.
+
+- Checkout Técnico conectado à vitrine, condicionado à capability e à confirmação de e-mail. Testes offline e publicação com vendas pausadas.

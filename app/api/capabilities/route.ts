@@ -26,7 +26,8 @@ export async function GET() {
     if (!upstream.ok) return Response.json(fallback, { headers });
     const [{ enabled, turnstileRequired, turnstileSiteKey }, capabilities] =
       await Promise.all([preview.json(), upstream.json()]);
-    const commercialV2 = capabilities.commercialV2 === true;
+    const commercialV2 = capabilities?.commercialV2;
+    if (typeof commercialV2 !== 'boolean') return Response.json(fallback, { headers });
     const freePreview = capabilities.freePreview?.available === true && preview.ok && enabled === true &&
       turnstileRequired === true && typeof turnstileSiteKey === 'string' && turnstileSiteKey
       ? { available: true, turnstileSiteKey } : unavailable;
