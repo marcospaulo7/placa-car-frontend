@@ -287,3 +287,5 @@ Minhas Consultas reconhece o SKU Técnico e apresenta o relatório e PDF após a
 O checkout Técnico está integrado à home quando a capability, o preço e a sessão por e-mail forem válidos. Preserva a placa e o recibo da identificação, revalida o preço antes de mostrar o link de pagamento e permanece indisponível enquanto o backend impedir vendas.
 
 Validação da finalização operacional: build e oito testes offline aprovados. As ofertas seguem sujeitas aos controles comerciais. Sem pagamento real, recarga ou consulta tarifada.
+
+Publicação no Railway verificada em `release/commercial-v1`, backend `fecda74` e frontend `8da78ff`. Migrações 028–031 aplicadas, readiness pronto, Minhas Consultas HTTP 200, autenticação por e-mail habilitada e três ofertas pausadas. O lote CredPro ficou disponível para sessão avulsa, sem execução no pré-deploy.
