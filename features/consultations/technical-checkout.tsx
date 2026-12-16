@@ -49,8 +49,8 @@ export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose,
   if (checkout) return <GuestCheckoutConfirmation checkout={{ ...checkout, plate, product: 'technical' }}
     onBack={onClose} />;
 
-  return <Card className="space-y-4" aria-label="Preparar pedido Técnico">
-    <h3 className="text-xl font-bold">Relatório Técnico · {money(priceCents)}</h3>
+  return <Card className="space-y-4" aria-label="Preparar pedido de Raio-X do Veículo">
+    <h3 className="text-xl font-bold">Raio-X do Veículo · {money(priceCents)}</h3>
     <p className="text-sm text-slate-700">Placa {plate}. Confirme seu e-mail para acessar o pedido e o relatório.</p>
     {!busy && <EmailAccess email={email} onChange={onEmailChange} />}
     <form onSubmit={create} className="flex flex-wrap gap-2">

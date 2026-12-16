@@ -14,7 +14,7 @@ import { ReportDocument, type ReportData } from '../reports/report-document';
 
 const names = { basic: 'Consulta básica', provenance: 'Procedência', complete: 'Completo' };
 type Product = keyof typeof names;
-type OrderProduct = Product | 'technical';
+type OrderProduct = Product | 'technical' | 'full';
 type Offer = { kind: 'new' | 'upgrade'; orderId: string };
 type Plan = { code: Product; priceCents: number; coverage?: Coverage[] };
 type Order = {
@@ -50,7 +50,8 @@ export async function postGuestOrder<T>(body: object, signal?: AbortSignal): Pro
 }
 
 function productName(product: OrderProduct, commercialV1?: boolean) {
-  if (product === 'technical') return 'Técnico';
+  if (product === 'technical') return 'Raio-X do Veículo';
+  if (product === 'full') return 'Histórico do Veículo';
   return commercialV1 && product === 'provenance' ? 'Completo' : names[product];
 }
 

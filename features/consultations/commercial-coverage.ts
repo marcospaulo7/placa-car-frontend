@@ -15,8 +15,20 @@ export function coveredFeatures(coverage: readonly Coverage[] = []) {
 }
 
 export const paidPlans = [
-  { code: 'technical', name: 'Técnico', headingId: 'plano-tecnico', description: 'Relatório sobre a versão do veículo, com ficha técnica e referências de preço conforme a cobertura.' },
-  { code: 'full', name: 'Completo', headingId: 'plano-completo', description: 'Relatório técnico com informações de procedência, conforme a cobertura e as permissões das fontes.' },
+  {
+    code: 'technical',
+    name: 'Raio-X do Veículo',
+    headingId: 'plano-tecnico',
+    cta: 'Ver Raio-X do Veículo',
+    description: 'Conheça a versão e confira o valor de referência. O plano prevê cor, combustível, ficha técnica, equipamentos e referências atuais e históricas da Tabela FIPE, conforme a cobertura da versão.',
+  },
+  {
+    code: 'full',
+    name: 'Histórico do Veículo',
+    headingId: 'plano-completo',
+    cta: 'Consultar histórico',
+    description: 'Confira a procedência antes de fechar negócio. O plano prevê os dados do Raio-X e pesquisas de leilão, sinistro, roubo ou furto, recall e gravame (vínculo com financiamento ou alienação fiduciária), conforme a cobertura confirmada.',
+  },
 ] as const;
 
 export const reportPlanLinks = [

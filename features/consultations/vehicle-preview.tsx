@@ -138,7 +138,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
         <TurnstileWidget key={challenge} siteKey={siteKey} onTokenChange={setToken} />
       </div>}
       <Button type="submit" className="min-h-12 sm:col-start-2 sm:row-start-1" disabled={!token || busy || locked || result !== null}>
-        {busy ? 'Identificando…' : 'Identificar veículo grátis'}
+        {busy ? 'Identificando…' : 'Consultar placa'}
       </Button>
     </form>
     <p role="alert" className="text-sm text-red-800 empty:sr-only">{error}</p>

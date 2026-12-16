@@ -93,8 +93,8 @@ export function CommercialCatalog() {
       <h2 id="planos" className="text-2xl font-bold">Planos de consulta</h2>
       <div className="grid gap-3 md:grid-cols-3">
         <Card className="space-y-2">
-          <h3 className="text-lg font-bold">Gratuito · R$ 0,00</h3>
-          <p className="text-sm text-slate-600">Placa, marca, modelo e anos de fabricação e modelo, conforme os dados disponíveis.</p>
+          <h3 className="text-lg font-bold">Consulta Gratuita · R$ 0,00</h3>
+          <p className="text-sm text-slate-600">Descubra qual é o veículo pela placa. Confira marca, modelo e ano antes de escolher um relatório.</p>
         </Card>
         {paidPlans.map(plan => {
           const price = plan.code === 'technical' ? technicalPrice : undefined;
@@ -108,7 +108,7 @@ export function CommercialCatalog() {
             {available && !identification && <p className="text-sm">Identifique uma placa para contratar.</p>}
             <Button type="button" disabled={!available || !identification || checkoutBusy || showTechnicalCheckout}
               variant={available ? 'primary' : 'secondary'} className="whitespace-normal text-left" onClick={openTechnicalCheckout}>
-              Desbloquear relatório {plan.name}
+              {plan.cta}
             </Button>
           </Card>;
         })}
