@@ -102,3 +102,5 @@ Publicação verificada em 2026-12-14 com backend `0ef9faa` e frontend `54c7e64`
 - Minhas Consultas usa exclusivamente o e-mail verificado para pedidos avulsos. A entrada de código antigo foi removida. Pedidos sem vínculo com e-mail não aparecem no novo histórico.
 
 - Checkout Técnico conectado à vitrine, condicionado à capability e à confirmação de e-mail. Testes offline e publicação com vendas pausadas.
+
+- Hardening de payload, OTP, webhook, concorrência de prévia e cabeçalhos verificado offline. Permanecem pendentes WAF e testes de borda, revisão dos papéis PostgreSQL e restauração, CSP de scripts e observabilidade remota. Ver `SECURITY.md`.

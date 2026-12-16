@@ -4,19 +4,28 @@ export async function readSmallBody(request: Request, maxBytes = 4096): Promise<
   const reader = request.body.getReader();
   const bytes = new Uint8Array(maxBytes);
   let length = 0;
+  let expired = false;
+  const timeout = setTimeout(() => {
+    expired = true;
+    void reader.cancel().catch(() => undefined);
+  }, 5000);
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       if (length + value.byteLength > maxBytes) {
-        await reader.cancel().catch(() => undefined);
+        void reader.cancel().catch(() => undefined);
         return null;
       }
       bytes.set(value, length);
       length += value.byteLength;
     }
+    if (expired) return null;
     return new TextDecoder().decode(bytes.subarray(0, length));
+  } catch {
+    return null;
   } finally {
+    clearTimeout(timeout);
     reader.releaseLock();
   }
 }

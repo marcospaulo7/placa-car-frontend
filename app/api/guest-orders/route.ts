@@ -15,7 +15,9 @@ async function forward(request?: Request) {
     const url = new URL('/api/v1/guest-orders', base);
     if (!request) {
       const response = await fetch(url, { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000) });
-      return Response.json(await response.json(), { headers, status: response.status });
+      return Response.json(await response.json(), { status: response.status, headers: {
+      ...headers, ...(response.status === 429 && { 'Retry-After': response.headers.get('Retry-After') ?? '60' }),
+    } });
     }
     if (!isTrustedOrigin(request.headers.get('origin'))) return Response.json({ code: 'FORBIDDEN' }, { headers, status: 403 });
     const body = await readSmallJson(request);
@@ -36,7 +38,9 @@ async function forward(request?: Request) {
       },
       body: JSON.stringify(body), cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15000),
     });
-    return Response.json(await response.json(), { headers, status: response.status });
+    return Response.json(await response.json(), { status: response.status, headers: {
+      ...headers, ...(response.status === 429 && { 'Retry-After': response.headers.get('Retry-After') ?? '60' }),
+    } });
   } catch {
     return Response.json({ code: 'UNAVAILABLE' }, { headers, status: 503 });
   }

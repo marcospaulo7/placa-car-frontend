@@ -289,3 +289,7 @@ O checkout Técnico está integrado à home quando a capability, o preço e a se
 Validação da finalização operacional: build e oito testes offline aprovados. As ofertas seguem sujeitas aos controles comerciais. Sem pagamento real, recarga ou consulta tarifada.
 
 Publicação no Railway verificada em `release/commercial-v1`, backend `fecda74` e frontend `8da78ff`. Migrações 028–031 aplicadas, readiness pronto, Minhas Consultas HTTP 200, autenticação por e-mail habilitada e três ofertas pausadas. O lote CredPro ficou disponível para sessão avulsa, sem execução no pré-deploy.
+
+### Revisão de segurança
+
+Modelo de ameaças, correções e limitações em `SECURITY.md`. Validados builds e testes offline em ambos os serviços. PostgreSQL descartável foi usado para migração 032, concorrência, autorização por e-mail e reservas com fornecedores simulados. Nenhuma compra, consulta tarifada ou carga contra produção foi executada.

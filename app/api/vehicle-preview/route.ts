@@ -64,7 +64,9 @@ export async function POST(request: Request) {
       body: JSON.stringify({ plate, turnstileToken: token }),
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(45000),
     });
-    return Response.json(await response.json(), { status: response.status, headers });
+    return Response.json(await response.json(), { status: response.status, headers: {
+      ...headers, ...(response.status === 429 && { 'Retry-After': response.headers.get('Retry-After') ?? '60' }),
+    } });
   } catch {
     return Response.json({ status: 'unavailable' }, { status: 503, headers });
   }
