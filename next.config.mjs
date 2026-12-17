@@ -9,6 +9,11 @@ const securityHeaders = [
 export default {
   poweredByHeader: false,
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    const noIndex = [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      ...['/api/:path*', '/report/:path*', '/checkout/:path*', '/minhas-consultas/:path*']
+        .map(source => ({ source, headers: noIndex })),
+    ];
   },
 };
