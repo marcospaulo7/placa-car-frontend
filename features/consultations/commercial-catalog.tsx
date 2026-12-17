@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { LookupHero } from '../../components/layout/lookup-hero';
 import { Card } from '../../components/ui/card';
@@ -106,6 +107,8 @@ export function CommercialCatalog() {
         <Card className="space-y-2 border-t-4 border-t-brand-600">
           <h3 className="text-lg font-bold">Consulta Gratuita</h3>
           <p className="text-sm text-slate-600">Descubra qual é o veículo pela placa. Confira marca, modelo e ano antes de escolher um relatório.</p>
+          <p className="text-xl font-bold">R$ 0,00</p>
+          <p className="text-xs text-slate-600">{siteKey ? "Disponível para identificação" : "Sujeita à disponibilidade da identificação"}</p>
         </Card>
         {paidPlans.map(plan => {
           const price = plan.code === 'technical' ? technicalPrice : undefined;
@@ -126,6 +129,19 @@ export function CommercialCatalog() {
             </Button>
           </Card>;
         })}
+      </div>
+      <p className="text-sm text-slate-600">Os planos pagos estão sujeitos à disponibilidade, cobertura e confirmação de preço. <Link href="/exemplo-relatorio" className="font-semibold text-brand-700 underline">Veja um relatório de exemplo</Link>.</p>
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white p-3">
+        <table className="w-full min-w-[520px] text-left text-sm">
+          <caption className="mb-2 text-left font-semibold">Composição prevista por plano</caption>
+          <thead><tr><th scope="col" className="py-2">Categoria</th><th scope="col">Gratuito</th><th scope="col">Raio-X</th><th scope="col">Histórico</th></tr></thead>
+          <tbody>{[
+            ['Placa, marca, modelo e ano','Disponível conforme a fonte','Previsto','Previsto'],
+            ['Ficha técnica e FIPE','—','Previsto','Previsto'],
+            ['Leilão, sinistro e roubo/furto','—','—','Previsto'],
+            ['Recall e gravame','—','—','Previsto'],
+          ].map(([category,free,technical,full])=><tr key={category} className="border-t border-slate-200"><th scope="row" className="py-3 font-medium">{category}</th><td>{free}</td><td>{technical}</td><td>{full}</td></tr>)}</tbody>
+        </table>
       </div>
     </section>
     {showTechnicalCheckout && identification && technicalPrice !== undefined && (
