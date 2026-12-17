@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
-import { browserSession } from '../../../lib/server/browser-session';
+import { cookies } from 'next/headers';
+import { browserSession, emailCookie, sessionPattern } from '../../../lib/server/browser-session';
 import { readSmallJson } from '../../../lib/server/request-body';
 import { isTrustedOrigin } from '../../../lib/server/request-origin';
 
@@ -14,11 +15,17 @@ function previewIngress() {
   return { base, secret, ipHeader };
 }
 
+async function emailSessionHeaders(): Promise<Record<string, string>> {
+  const token = (await cookies()).get(emailCookie)?.value;
+  return token && sessionPattern.test(token) ? { 'x-placa-email-session': token } : {};
+}
+
 export async function GET() {
   const ingress = previewIngress();
   if (!ingress) return Response.json({ enabled: false, turnstileRequired: false }, { headers });
   try {
     const response = await fetch(new URL('/api/v1/vehicle-preview', ingress.base), {
+      headers: await emailSessionHeaders(),
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw Error();
@@ -57,6 +64,7 @@ export async function POST(request: Request) {
     const response = await fetch(new URL('/api/v1/vehicle-preview', base), {
       method: 'POST',
       headers: {
+        ...await emailSessionHeaders(),
         'Content-Type': 'application/json', 'x-placa-session': session,
         'x-placa-preview-timestamp': timestamp, 'x-placa-preview-signature': signature,
         'x-placa-preview-ip': ip,
