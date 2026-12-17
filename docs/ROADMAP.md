@@ -118,3 +118,9 @@ Validação local: 8 testes do frontend e Chromium com mocks a 360 px e 1280 px.
 #### Layout em duas colunas — 2026-12-17
 
 Implementado em `VehicleReportPreview`. Cada categoria usa duas colunas a partir de 768 px e uma coluna nas telas menores. Oito testes unitários, build e typecheck aprovados. Chromium com mocks confirmou uma coluna a 360 px e duas a 1280 px.
+
+#### Identidade automotiva — 2026-12-17
+
+Implementado no frontend de `release/commercial-v1`. A vitrine combina azul-marinho, grafite, verde-petróleo e fotografia automotiva original em WebP. O formulário existente foi incorporado à hero. Resultado, comparação dos planos, Como funciona, Minhas consultas, checkout e rodapé seguem os mesmos tokens e componentes. O resultado usa um ícone automotivo neutro enquanto o contrato público não oferece fotos por versão ou logos autorizados.
+
+Validação local com testes unitários, build, typecheck e Chromium com dados simulados em desktop e mobile. A publicação visual independe da liberação comercial da consulta e dos planos.

@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-900: #0b2540;
-  --color-brand-600: #0e6b6b;
+  --color-brand-900: #102337;
+  --color-brand-600: #08736e;
   --color-brand-700: #0a4f4f;
-  --color-canvas: #f4f6f8;
+  --color-canvas: #f2f5f6;
+  --color-graphite: #172329;
+  --color-mint: #9ee8d5;
+  --font-display: "Aptos Display", "Segoe UI", system-ui, sans-serif;
+  --shadow-automotive: 0 18px 42px -28px #10233788;
 }
 
 @layer base {

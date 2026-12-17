@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { Button } from '../../components/ui/button';
+import { LookupHero } from '../../components/layout/lookup-hero';
 import { Card } from '../../components/ui/card';
 import { PlateInput } from '../../components/ui/vehicle-plate';
 import { trackCommerceEvent } from '../../lib/analytics/commerce';
@@ -118,8 +119,8 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
   ].filter(([, value]) => Boolean(value)) : [];
   const categories = coveredFeatures(coverage);
 
-  return <div className="space-y-4">
-    <form method="post" onSubmit={preview} className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+  const form = <>
+    <form method="post" onSubmit={preview} className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1">
       <div className="space-y-1.5">
         <label htmlFor="preview-plate" className="block text-sm font-semibold">Placa do veículo</label>
         <PlateInput wide id="preview-plate" value={input} maxLength={12} placeholder="ABC1D23" autoCapitalize="characters" disabled={locked}
@@ -137,14 +138,18 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
             onChange?.();
           }} />
       </div>
-      {!result && <div className="sm:col-span-2">
+      {!result && <div className="min-h-16 sm:col-span-2 lg:col-span-1">
         <TurnstileWidget key={challenge} siteKey={siteKey} onTokenChange={setToken} />
       </div>}
-      <Button type="submit" className="min-h-12 sm:col-start-2 sm:row-start-1" disabled={!token || busy || locked || result !== null}>
-        {busy ? 'Identificando…' : 'Consultar placa'}
+      <Button type="submit" className="min-h-12 sm:col-start-2 sm:row-start-1 lg:col-start-1 lg:row-start-auto" disabled={!token || busy || locked || result !== null}>
+        {busy ? 'Identificando…' : reportCatalog ? 'Consultar placa gratuitamente' : 'Consultar placa'}
       </Button>
     </form>
-    <p role="alert" className="text-sm text-red-800 empty:sr-only">{error}</p>
+    <p role="alert" className="mt-2 text-sm text-red-800 empty:sr-only">{error}</p>
+  </>;
+
+  return <div className="space-y-6">
+    {reportCatalog ? <LookupHero>{form}</LookupHero> : form}
     {reportCatalog && vehicle && <>
       <VehicleIdentityCard vehicle={vehicle} heading={heading} />
       <VehicleReportPreview onInterest={onInterest} />

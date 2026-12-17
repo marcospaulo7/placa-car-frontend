@@ -1,6 +1,6 @@
 'use client';
 
-import { BadgeCheck, BellRing, CalendarDays, CircleDollarSign, ClipboardList, Clock3, Fuel, Gavel, Gauge, LockKeyhole, Settings, ShieldAlert, TrendingUp, Wrench, Zap } from 'lucide-react';
+import { BadgeCheck, CarFront, BellRing, CalendarDays, CircleDollarSign, ClipboardList, Clock3, Fuel, Gavel, Gauge, LockKeyhole, Settings, ShieldAlert, TrendingUp, Wrench, Zap } from 'lucide-react';
 import type { Ref } from 'react';
 import { VehiclePlate } from '../../components/ui/vehicle-plate';
 import { paidPlans } from './commercial-coverage';
@@ -39,21 +39,24 @@ export function VehicleIdentityCard({ vehicle, heading }: {
   heading: Ref<HTMLHeadingElement>;
 }) {
   const year = vehicle.modelYear ?? vehicle.year;
-  return <section className="grid items-center gap-5 overflow-hidden rounded-3xl bg-brand-900 p-5 text-white shadow-sm sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] sm:p-7">
+  return <section className="grid items-center gap-5 overflow-hidden rounded-3xl bg-brand-900 p-5 text-white shadow-automotive sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] sm:p-7">
     <div className="min-w-0">
-      <p className="flex items-center gap-2 text-sm font-semibold text-teal-200"><BadgeCheck size={18} aria-hidden="true" /> Veículo identificado</p>
+      <p className="flex items-center gap-2 text-sm font-semibold text-mint"><BadgeCheck size={18} aria-hidden="true" /> Veículo identificado</p>
       <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-slate-200">{vehicle.make}</p>
-      <h2 ref={heading} tabIndex={-1} className="wrap-break-word text-3xl font-bold leading-tight sm:text-4xl">{vehicle.model}</h2>
+      <h2 ref={heading} tabIndex={-1} className="font-display wrap-break-word text-3xl font-bold leading-tight sm:text-4xl">{vehicle.model}</h2>
       {year && <p className="mt-2 text-sm text-slate-200">Ano-modelo <strong className="text-white">{year}</strong></p>}
     </div>
-    <VehiclePlate plate={vehicle.plate} />
+    <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-3">
+      <CarFront size={28} aria-hidden="true" className="shrink-0 text-mint" />
+      <VehiclePlate plate={vehicle.plate} />
+    </div>
   </section>;
 }
 
 export function VehicleReportPreview({ onInterest }: { onInterest?: (interest: ReportInterest) => void }) {
   return <section aria-labelledby="report-preview-heading" className="space-y-4">
     <header>
-      <h2 id="report-preview-heading" className="text-2xl font-bold">Descubra mais sobre este veículo</h2>
+      <h2 id="report-preview-heading" className="font-display text-3xl font-bold tracking-tight">Descubra mais sobre este veículo</h2>
       <p className="mt-1 text-sm text-slate-600">Cada plano reúne várias informações. A disponibilidade dos dados varia conforme a versão e a cobertura das fontes.</p>
     </header>
     {sections.map(({ id, title, icon: Icon, plan, fields }) => <section key={id} aria-labelledby={'preview-' + id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">

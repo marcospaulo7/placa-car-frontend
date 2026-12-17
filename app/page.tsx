@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, FileSearch, ShieldCheck, WalletCards } from 'lucide-react';
+import { ArrowRight, FileSearch, ListChecks, ScanLine, ShieldCheck, WalletCards } from 'lucide-react';
 import { SiteShell } from '../components/layout/site-shell';
 import { Card } from '../components/ui/card';
 import { CommerceLandingView } from '../features/analytics/commerce-landing-view';
@@ -20,20 +20,27 @@ const questions = [
 
 export default function Home() {
   return (
-    <SiteShell className="max-w-[56rem]">
+    <SiteShell>
       <CommerceLandingView />
-      <section className="space-y-5" aria-labelledby="home-heading">
-        <h1 id="home-heading" className="max-w-3xl text-4xl leading-[1.04] font-extrabold tracking-tight text-balance sm:text-5xl">
-          Vai comprar um usado? Comece pela placa.
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed sm:text-lg">
-          Identifique o veículo e confira quais informações de histórico estão disponíveis antes de decidir pela compra.
-        </p>
-        <CommercialCatalog />
+      <CommercialCatalog />
+
+      <section className="space-y-4 rounded-3xl bg-brand-900 p-5 text-white sm:p-8" aria-labelledby="como-funciona">
+        <h2 id="como-funciona" className="font-display text-3xl font-bold tracking-tight">Como funciona</h2>
+        <ol className="grid gap-4 md:grid-cols-3">
+          {[
+            { icon: ScanLine, title: 'Informe a placa', text: 'Use o formato brasileiro antigo ou Mercosul.' },
+            { icon: FileSearch, title: 'Confira a identificação', text: 'Veja marca, modelo e ano disponíveis para a placa.' },
+            { icon: ListChecks, title: 'Escolha o que consultar', text: 'Compare a cobertura dos relatórios e acompanhe seu pedido pelo e-mail.' },
+          ].map(({ icon: Icon, title, text }) => <li key={title} className="rounded-2xl border border-white/15 p-4">
+            <Icon size={22} className="mb-3 text-mint" aria-hidden="true" />
+            <h3 className="font-bold">{title}</h3>
+            <p className="mt-1 text-sm text-slate-200">{text}</p>
+          </li>)}
+        </ol>
       </section>
 
       <section className="space-y-4 py-2" aria-labelledby="beneficios">
-        <h2 id="beneficios" className="text-2xl font-bold">O que você pode consultar</h2>
+        <h2 id="beneficios" className="font-display text-3xl font-bold tracking-tight">O que você pode consultar</h2>
         <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
           {benefits.map(({ icon: Icon, title, text }) => (
             <Card key={title} className="space-y-2 p-4">
@@ -45,7 +52,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Card className="border-slate-200 bg-[#e7eef4] p-4">
+      <Card className="border-teal-200 bg-teal-50 p-5">
         <h2 className="font-bold">Já fez uma consulta?</h2>
         <p className="text-sm text-slate-600">Acompanhe o pedido e acesse seus resultados.</p>
         <Link href="/minhas-consultas" className="mt-2 inline-flex items-center gap-2 font-semibold text-brand-700 underline">
@@ -54,7 +61,7 @@ export default function Home() {
       </Card>
 
       <section className="space-y-3" aria-labelledby="faq">
-        <h2 id="faq" className="text-2xl font-bold">Perguntas frequentes</h2>
+        <h2 id="faq" className="font-display text-3xl font-bold tracking-tight">Perguntas frequentes</h2>
         {questions.map(([question, answer]) => (
           <details key={question} className="rounded-xl border border-slate-200 bg-white p-4">
             <summary className="cursor-pointer font-semibold">{question}</summary>

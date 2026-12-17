@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { LookupHero } from '../../components/layout/lookup-hero';
 import { Card } from '../../components/ui/card';
 import { Button } from '../../components/ui/button';
 import { VehiclePreview } from './vehicle-preview';
@@ -91,18 +92,18 @@ export function CommercialCatalog() {
     document.getElementById('plano-tecnico')?.focus();
   }
 
-  if (legacy) return <GuestOrderForm inline fallback={<OwnerLookupForm publicLookup inline />} />;
+  if (legacy) return <LookupHero><GuestOrderForm inline fallback={<OwnerLookupForm publicLookup inline />} /></LookupHero>;
 
-  return <div className="space-y-5">
+  return <div className="space-y-8">
     {siteKey ? <VehiclePreview siteKey={siteKey} locked={checkoutBusy} reportCatalog onInterest={selectInterest}
       onChange={() => { setIdentification(undefined); setShowTechnicalCheckout(false); setInterest(undefined); setRecommendedPlan(undefined); }}
-      onResult={(plate, receipt) => setIdentification(receipt ? { plate, receipt } : undefined)} /> : <p role="status">
+      onResult={(plate, receipt) => setIdentification(receipt ? { plate, receipt } : undefined)} /> : <LookupHero><p role="status" className="grid min-h-36 content-center text-sm leading-relaxed text-slate-700 sm:min-h-32 lg:min-h-56">
       {siteKey === undefined ? 'Verificando disponibilidade…' : 'A identificação gratuita está temporariamente indisponível.'}
-    </p>}
+    </p></LookupHero>}
     <section aria-labelledby="planos" className="space-y-3">
-      <h2 id="planos" className="text-2xl font-bold">Planos de consulta</h2>
+      <h2 id="planos" className="font-display text-3xl font-bold tracking-tight">Compare os planos</h2>
       <div className="grid gap-3 md:grid-cols-3">
-        <Card className="space-y-2">
+        <Card className="space-y-2 border-t-4 border-t-brand-600">
           <h3 className="text-lg font-bold">Consulta Gratuita</h3>
           <p className="text-sm text-slate-600">Descubra qual é o veículo pela placa. Confira marca, modelo e ano antes de escolher um relatório.</p>
         </Card>
@@ -110,7 +111,7 @@ export function CommercialCatalog() {
           const price = plan.code === 'technical' ? technicalPrice : undefined;
           const available = siteKey && price !== undefined;
           const recommended = recommendedPlan === plan.code;
-          return <Card key={plan.code} className={'flex flex-col items-start gap-2 '+ (recommended ? 'ring-2 ring-brand-700' : '')}>
+          return <Card key={plan.code} className={'flex flex-col items-start gap-2 border-t-4 border-t-brand-900 '+ (recommended ? 'ring-2 ring-brand-700' : '')}>
             {recommended && <p role="status" className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-brand-900">Plano para a informação selecionada</p>}
             <h3 id={plan.headingId} tabIndex={-1} className="scroll-mt-6 text-lg font-bold">
               {plan.name}
