@@ -143,3 +143,15 @@ Implementado com o botão primário do design system, seta e largura total no ce
 | Core Web Vitals | Pendente | Medir performance real após integração. |
 
 Ver `docs/SEO.md`. Indexação não ativada neste incremento.
+
+### Operação comercial — 2026-12-17
+| Item | Status | Ação restante |
+|---|---|---|
+| Painel administrativo agregado | Implementado | Validar autenticação, SQL, integração e ativar flag com segredo exclusivo |
+| Sinais operacionais e custos | Parcial | Conciliação de taxas, testes de alertas e decisão sobre notificações push |
+| Recuperação de pedidos | Parcial | Worker existente preservado; reprocessamento manual requer prova de cobrança e auditoria |
+| Atendimento, exemplo, comparação e feedback | Implementado | Configurar contato, validar frontend e eventos com consentimento |
+| E-mail transacional HTML | Implementado | Testar transporte simulado e revisar entrega |
+| Termos e privacidade | Pendente | Identidade e revisão ao operador |
+
+Ver docs/OPERATIONS.md. Sem publicação ou liberação comercial.
