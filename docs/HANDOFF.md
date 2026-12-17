@@ -326,3 +326,6 @@ Implementado com o botão primário do design system, seta e largura total no ce
 
 ### SEO de lançamento — 2026-12-17
 Branch `feature/seo-launch-20261217`, derivada da revisão comercial `6b8751b`. Metadados por página, canonical, compartilhamento social, WebSite JSON-LD, allowlist de sitemap, noindex e guia editorial de compra de usados implementados. Validação: dois testes unitários de indexação passaram e sintaxe de next.config.mjs verificada. Sem clone, build integral ou tráfego ao ambiente de produção. Não houve deploy, alteração de flags ou ativação de indexação. Próximos passos e critérios de liberação em `docs/SEO.md`.
+
+### Operação comercial — 2026-12-17
+Incremento na branch feature/operations-launch-20261217. Painel agregado e privado por flag, BFF e e-mail verificado autorizado; comparação, auxílio, exemplo, feedback consentido e e-mails HTML. A branch frontend parte da feature SEO para conservar aquela entrega. Ver docs/OPERATIONS.md. Testes offline isolados de autorização, escape de HTML e sanitização de feedback; sem execução de banco, build integral, integração ou deploy nesta sessão. Não houve tráfego de fornecedores, pagamentos, e-mails ou alteração de configuração real.
