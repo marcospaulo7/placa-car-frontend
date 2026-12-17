@@ -132,3 +132,14 @@ Implementado com CSS nativo em `app/motion.css`, sem dependências novas. Entrad
 #### Destaque do botão de desbloqueio — 2026-12-17
 
 Implementado com o botão primário do design system, seta e largura total no celular. Validação com oito testes unitários, build, typecheck e Chromium com dados simulados a 390 px e 1440 px.
+
+### SEO de lançamento — 2026-12-17
+| Item | Status | Ação restante |
+|---|---|---|
+| Metadados, canonical, Open Graph, Twitter, WebSite JSON-LD | Implementado | Validar HTML e CSP após integração da feature. |
+| Sitemap com allowlist e noindex privado | Implementado | Conferir metadados e cabeçalhos em produção antes da liberação. |
+| Guia editorial de compra de usados | Implementado | Revisar conteúdo e ampliar com pesquisa de palavras-chave. |
+| Domínio definitivo e Search Console | Pendente | Definir domínio, verificar propriedade, enviar sitemap e aprovar indexação. |
+| Core Web Vitals | Pendente | Medir performance real após integração. |
+
+Ver `docs/SEO.md`. Indexação não ativada neste incremento.
