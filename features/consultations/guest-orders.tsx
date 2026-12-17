@@ -10,6 +10,7 @@ import { currentEmail, EmailAccess } from '../access/email-access';
 import { VehiclePreview } from './vehicle-preview';
 import { coveredFeatures, type Coverage } from './commercial-coverage';
 import { money } from './vehicle-summary';
+import { ReportFeedback } from '../reports/report-feedback';
 import { ReportDocument, type ReportData } from '../reports/report-document';
 
 const names = { basic: 'Consulta básica', provenance: 'Procedência', complete: 'Completo' };
@@ -417,6 +418,7 @@ export function GuestHistory({ initialOrder }: { initialOrder?: string }) {
             {!selected.report.vehicleIdentity && !selected.report.vehicleDetails && <p>Placa consultada {selected.plate}</p>}
           </ReportDocument>
         : !['failed', 'refunded'].includes(selected.status) && <Button disabled={busy} variant="secondary" onClick={() => void open({ orderId: selected.id })}>Atualizar status</Button>}
+      {selected.report && <ReportFeedback key={selected.id} plan={selected.commercialV1 ? 'full' : selected.product} />}
       {selected.canBuyAgain && <div className="flex flex-wrap gap-2">
         <Button onClick={() => setPurchase('new')}>Consultar outra placa com 12% de desconto</Button>
         {(selected.canUpgrade ?? selected.product === 'basic') && <Button variant="secondary" onClick={() => setPurchase('upgrade')}>Ver upgrade com abatimento</Button>}
