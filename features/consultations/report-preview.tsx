@@ -39,8 +39,8 @@ export function VehicleIdentityCard({ vehicle, heading }: {
   heading: Ref<HTMLHeadingElement>;
 }) {
   const year = vehicle.modelYear ?? vehicle.year;
-  return <section className="grid items-center gap-5 overflow-hidden rounded-3xl bg-brand-900 p-5 text-white shadow-automotive sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] sm:p-7">
-    <div className="min-w-0">
+  return <section className="motion-stagger grid items-center gap-5 overflow-hidden rounded-3xl bg-brand-900 p-5 text-white shadow-automotive sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] sm:p-7">
+    <div className="motion-stagger min-w-0">
       <p className="flex items-center gap-2 text-sm font-semibold text-mint"><BadgeCheck size={18} aria-hidden="true" /> Veículo identificado</p>
       <p className="mt-4 text-sm font-semibold uppercase tracking-wider text-slate-200">{vehicle.make}</p>
       <h2 ref={heading} tabIndex={-1} className="font-display wrap-break-word text-3xl font-bold leading-tight sm:text-4xl">{vehicle.model}</h2>
@@ -61,15 +61,15 @@ export function VehicleReportPreview({ onInterest }: { onInterest?: (interest: R
     </header>
     {sections.map(({ id, title, icon: Icon, plan, fields }) => <section key={id} aria-labelledby={'preview-' + id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <h3 id={'preview-' + id} className="flex items-center gap-2 bg-slate-50 px-4 py-3 font-bold"><Icon size={19} aria-hidden="true" />{title}</h3>
-      <ul className="grid gap-3 border-t border-slate-200 p-3 md:grid-cols-2">
-        {fields.map(([field, FieldIcon, name, description]) => <li key={field} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto_auto] items-start gap-x-3 gap-y-2 rounded-xl border border-slate-200 p-3 sm:p-4">
-          <FieldIcon size={18} aria-hidden="true" className="mt-0.5 text-brand-900" />
+      <ul className="motion-stagger grid gap-3 border-t border-slate-200 p-3 md:grid-cols-2">
+        {fields.map(([field, FieldIcon, name, description]) => <li key={field} className="motion-card grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto_auto] items-start gap-x-3 gap-y-2 rounded-xl border border-slate-200 p-3 sm:p-4">
+          <FieldIcon size={18} aria-hidden="true" className="motion-icon mt-0.5 text-brand-900" />
           <div className="min-w-0">
             <p className="font-semibold">{name} <span className="sr-only">bloqueado</span></p>
             <p className="text-sm text-slate-600">{description}</p>
           </div>
           <a href={'#' + plan.headingId} aria-label={'Desbloquear ' + name + ' com ' + plan.name}
-            className="col-start-2 inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-brand-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-700"
+            className="motion-action col-start-2 inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-brand-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-700"
             onClick={event => {
               const target = document.getElementById(plan.headingId);
               if (!target) return;

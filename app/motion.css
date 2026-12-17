@@ -1,0 +1,86 @@
+:root {
+  --motion-quick: 170ms;
+  --motion-enter: 420ms;
+  --motion-hero: 760ms;
+  --motion-step: 55ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes placa-enter {
+  from { opacity: .65; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes placa-vehicle {
+  from { opacity: .42; transform: translateX(2%) scale(1.045); }
+  to { opacity: 1; transform: translateX(0) scale(1.015); }
+}
+
+@keyframes placa-light {
+  from { opacity: .22; transform: translateX(-12%); }
+  to { opacity: .85; transform: translateX(0); }
+}
+
+@keyframes placa-scan {
+  0%, 100% { opacity: .45; transform: translateX(-18px); }
+  50% { opacity: 1; transform: translateX(18px); }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .motion-enter,
+  .motion-stagger > * {
+    animation: placa-enter var(--motion-enter) var(--motion-ease) both;
+    animation-delay: calc(var(--motion-order, 0) * var(--motion-step));
+  }
+
+  .motion-stagger > :nth-child(2) { --motion-order: 1; }
+  .motion-stagger > :nth-child(3) { --motion-order: 2; }
+  .motion-stagger > :nth-child(4) { --motion-order: 3; }
+  .motion-stagger > :nth-child(5) { --motion-order: 4; }
+  .motion-stagger > :nth-child(n + 6) { --motion-order: 5; }
+  .motion-enter:focus-within { animation: none; }
+
+  .motion-hero:not([data-pending]) .motion-vehicle {
+    animation: placa-vehicle var(--motion-hero) var(--motion-ease) both;
+  }
+
+  .motion-hero:not([data-pending]) .motion-light {
+    animation: placa-light var(--motion-hero) var(--motion-ease) both;
+  }
+
+  .motion-hero[data-pending] .motion-enter { animation: none; }
+
+  .motion-scan-beam { animation: placa-scan 1.25s ease-in-out 4; }
+
+  .motion-action { transition: transform var(--motion-quick), background-color var(--motion-quick), border-color var(--motion-quick); }
+  .motion-action:active:not(:disabled) { transform: scale(.98); }
+
+  .motion-plan { transition: box-shadow var(--motion-enter), border-color var(--motion-quick); }
+
+  @media (hover: hover) and (pointer: fine) {
+    .motion-card { transition: transform var(--motion-quick) var(--motion-ease), box-shadow var(--motion-enter), border-color var(--motion-quick); }
+    .motion-card:hover { transform: translateY(-2px); }
+    .motion-icon { transition: transform var(--motion-quick) var(--motion-ease); }
+    .motion-card:hover .motion-icon { transform: translateY(-2px); }
+  }
+
+  @supports (animation-timeline: view()) {
+    .motion-reveal {
+      animation: placa-enter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 36%;
+    }
+  }
+
+  @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) and selector(details::details-content) {
+    .motion-faq { interpolate-size: allow-keywords; }
+    .motion-faq::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      transition: block-size var(--motion-enter) var(--motion-ease),
+        opacity var(--motion-quick), content-visibility var(--motion-enter) allow-discrete;
+    }
+    .motion-faq[open]::details-content { block-size: auto; opacity: 1; }
+  }
+}

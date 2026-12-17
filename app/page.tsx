@@ -24,7 +24,7 @@ export default function Home() {
       <CommerceLandingView />
       <CommercialCatalog />
 
-      <section className="space-y-4 rounded-3xl bg-brand-900 p-5 text-white sm:p-8" aria-labelledby="como-funciona">
+      <section className="motion-reveal space-y-4 rounded-3xl bg-brand-900 p-5 text-white sm:p-8" aria-labelledby="como-funciona">
         <h2 id="como-funciona" className="font-display text-3xl font-bold tracking-tight">Como funciona</h2>
         <ol className="grid gap-4 md:grid-cols-3">
           {[
@@ -39,12 +39,12 @@ export default function Home() {
         </ol>
       </section>
 
-      <section className="space-y-4 py-2" aria-labelledby="beneficios">
+      <section className="motion-reveal space-y-4 py-2" aria-labelledby="beneficios">
         <h2 id="beneficios" className="font-display text-3xl font-bold tracking-tight">O que você pode consultar</h2>
         <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
           {benefits.map(({ icon: Icon, title, text }) => (
-            <Card key={title} className="space-y-2 p-4">
-              <Icon size={20} className="text-brand-700" aria-hidden="true" />
+            <Card key={title} className="motion-card space-y-2 p-4">
+              <Icon size={20} className="motion-icon text-brand-700" aria-hidden="true" />
               <h3 className="font-bold">{title}</h3>
               <p className="text-sm leading-snug text-slate-600">{text}</p>
             </Card>
@@ -52,7 +52,7 @@ export default function Home() {
         </div>
       </section>
 
-      <Card className="border-teal-200 bg-teal-50 p-5">
+      <Card className="motion-reveal motion-card border-teal-200 bg-teal-50 p-5">
         <h2 className="font-bold">Já fez uma consulta?</h2>
         <p className="text-sm text-slate-600">Acompanhe o pedido e acesse seus resultados.</p>
         <Link href="/minhas-consultas" className="mt-2 inline-flex items-center gap-2 font-semibold text-brand-700 underline">
@@ -60,10 +60,10 @@ export default function Home() {
         </Link>
       </Card>
 
-      <section className="space-y-3" aria-labelledby="faq">
+      <section className="motion-reveal space-y-3" aria-labelledby="faq">
         <h2 id="faq" className="font-display text-3xl font-bold tracking-tight">Perguntas frequentes</h2>
         {questions.map(([question, answer]) => (
-          <details key={question} className="rounded-xl border border-slate-200 bg-white p-4">
+          <details key={question} className="motion-faq rounded-xl border border-slate-200 bg-white p-4">
             <summary className="cursor-pointer font-semibold">{question}</summary>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">{answer}</p>
           </details>

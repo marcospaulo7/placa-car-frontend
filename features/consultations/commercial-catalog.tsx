@@ -97,7 +97,7 @@ export function CommercialCatalog() {
   return <div className="space-y-8">
     {siteKey ? <VehiclePreview siteKey={siteKey} locked={checkoutBusy} reportCatalog onInterest={selectInterest}
       onChange={() => { setIdentification(undefined); setShowTechnicalCheckout(false); setInterest(undefined); setRecommendedPlan(undefined); }}
-      onResult={(plate, receipt) => setIdentification(receipt ? { plate, receipt } : undefined)} /> : <LookupHero><p role="status" className="grid min-h-36 content-center text-sm leading-relaxed text-slate-700 sm:min-h-32 lg:min-h-56">
+      onResult={(plate, receipt) => setIdentification(receipt ? { plate, receipt } : undefined)} /> : <LookupHero pending={siteKey === undefined}><p role="status" className="grid min-h-36 content-center text-sm leading-relaxed text-slate-700 sm:min-h-32 lg:min-h-56">
       {siteKey === undefined ? 'Verificando disponibilidade…' : 'A identificação gratuita está temporariamente indisponível.'}
     </p></LookupHero>}
     <section aria-labelledby="planos" className="space-y-3">
@@ -111,8 +111,8 @@ export function CommercialCatalog() {
           const price = plan.code === 'technical' ? technicalPrice : undefined;
           const available = siteKey && price !== undefined;
           const recommended = recommendedPlan === plan.code;
-          return <Card key={plan.code} className={'flex flex-col items-start gap-2 border-t-4 border-t-brand-900 '+ (recommended ? 'ring-2 ring-brand-700' : '')}>
-            {recommended && <p role="status" className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-brand-900">Plano para a informação selecionada</p>}
+          return <Card key={plan.code} className={'motion-card motion-plan flex flex-col items-start gap-2 border-t-4 border-t-brand-900 '+ (recommended ? 'ring-2 ring-brand-700' : '')}>
+            {recommended && <p role="status" className="motion-enter rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-brand-900">Plano para a informação selecionada</p>}
             <h3 id={plan.headingId} tabIndex={-1} className="scroll-mt-6 text-lg font-bold">
               {plan.name}
             </h3>

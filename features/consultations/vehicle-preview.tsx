@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { LookupHero } from '../../components/layout/lookup-hero';
+import { VehicleScanLoader } from '../../components/ui/vehicle-scan-loader';
 import { Card } from '../../components/ui/card';
 import { PlateInput } from '../../components/ui/vehicle-plate';
 import { trackCommerceEvent } from '../../lib/analytics/commerce';
@@ -121,7 +122,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
 
   const form = <>
     <form method="post" onSubmit={preview} className="grid items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-1">
-      <div className="space-y-1.5">
+      <div className={reportCatalog ? "motion-enter [--motion-order:3] space-y-1.5" : "space-y-1.5"}>
         <label htmlFor="preview-plate" className="block text-sm font-semibold">Placa do veículo</label>
         <PlateInput wide id="preview-plate" value={input} maxLength={12} placeholder="ABC1D23" autoCapitalize="characters" disabled={locked}
           onChange={event => {
@@ -138,10 +139,13 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
             onChange?.();
           }} />
       </div>
-      {!result && <div className="min-h-16 sm:col-span-2 lg:col-span-1">
-        <TurnstileWidget key={challenge} siteKey={siteKey} onTokenChange={setToken} />
+      {!result && <div className="relative min-h-16 sm:col-span-2 lg:col-span-1">
+        <div className={busy ? "invisible" : undefined}>
+          <TurnstileWidget key={challenge} siteKey={siteKey} onTokenChange={setToken} />
+        </div>
+        {busy && <VehicleScanLoader /> }
       </div>}
-      <Button type="submit" className="min-h-12 sm:col-start-2 sm:row-start-1 lg:col-start-1 lg:row-start-auto" disabled={!token || busy || locked || result !== null}>
+      <Button type="submit" className={`min-h-12 ${reportCatalog ? "motion-enter [--motion-order:4]" : ""} sm:col-start-2 sm:row-start-1 lg:col-start-1 lg:row-start-auto`} disabled={!token || busy || locked || result !== null}>
         {busy ? 'Identificando…' : reportCatalog ? 'Consultar placa gratuitamente' : 'Consultar placa'}
       </Button>
     </form>
@@ -154,7 +158,7 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
       <VehicleIdentityCard vehicle={vehicle} heading={heading} />
       <VehicleReportPreview onInterest={onInterest} />
     </>}
-    {result && !(reportCatalog && vehicle) && <Card className="space-y-4">
+    {result && !(reportCatalog && vehicle) && <Card className="motion-enter space-y-4">
       <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">
         {result.kind === 'identified' ? 'Identificação gratuita do veículo' : 'Identificação veicular'}
       </h2>

@@ -124,3 +124,7 @@ Implementado em `VehicleReportPreview`. Cada categoria usa duas colunas a partir
 Implementado no frontend de `release/commercial-v1`. A vitrine combina azul-marinho, grafite, verde-petróleo e fotografia automotiva original em WebP. O formulário existente foi incorporado à hero. Resultado, comparação dos planos, Como funciona, Minhas consultas, checkout e rodapé seguem os mesmos tokens e componentes. O resultado usa um ícone automotivo neutro enquanto o contrato público não oferece fotos por versão ou logos autorizados.
 
 Validação local com testes unitários, build, typecheck e Chromium com dados simulados em desktop e mobile. A publicação visual independe da liberação comercial da consulta e dos planos.
+
+#### Motion design — 2026-12-17
+
+Implementado com CSS nativo em `app/motion.css`, sem dependências novas. Entrada da hero, scanner associado à requisição, entrada dos dados e dos atributos, realce dos planos e microinterações respeitam movimento reduzido. Animações de rolagem e FAQ usam melhoria progressiva conforme o suporte do navegador. Validação local com oito testes unitários, build, typecheck e Chromium com dados simulados em 1440 px e 390 px.
