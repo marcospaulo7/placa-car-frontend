@@ -30,6 +30,7 @@ export function CommercePreferences() {
   async function toggle() {
     if (busy || consent === null) return;
     const next = !consent;
+    if (next && navigator.doNotTrack === '1') return;
     setBusy(true);
     setError('');
     if (!next) publish(false);
@@ -42,7 +43,7 @@ export function CommercePreferences() {
       setConsent(next);
       publish(next);
     } catch {
-      setError('Não foi possível salvar a preferência. Tente novamente.');
+      setError('Não foi possível salvar a preferência no servidor. Tente novamente.');
     } finally {
       setBusy(false);
     }
