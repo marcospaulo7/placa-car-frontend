@@ -2,6 +2,7 @@
 
 import Script from 'next/script';
 import { useEffect, useRef, useState } from 'react';
+import { useCspNonce } from '../../lib/csp-nonce';
 import { Button } from '../../components/ui/button';
 
 type TurnstileApi = {
@@ -20,6 +21,7 @@ type TurnstileApi = {
 };
 
 export function TurnstileWidget({ siteKey, onTokenChange }: { siteKey: string; onTokenChange: (token: string) => void }) {
+  const nonce = useCspNonce();
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string>(null);
   const [scriptReady, setScriptReady] = useState(false);
@@ -51,7 +53,7 @@ export function TurnstileWidget({ siteKey, onTokenChange }: { siteKey: string; o
 
   return (
     <div className="space-y-2">
-      <Script id="vehicle-preview-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+      <Script nonce={nonce} id="vehicle-preview-turnstile" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         onReady={() => setScriptReady(Boolean(api()))}
         onError={() => setError('A verificação de segurança está indisponível.')} />
       <div ref={container} aria-label="Verificação de segurança" className="min-w-0" />

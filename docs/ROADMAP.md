@@ -104,3 +104,5 @@ Publicação verificada em 2026-12-14 com backend `0ef9faa` e frontend `54c7e64`
 - Checkout Técnico conectado à vitrine, condicionado à capability e à confirmação de e-mail. Testes offline e publicação com vendas pausadas.
 
 - Hardening de payload, OTP, webhook, concorrência de prévia e cabeçalhos verificado offline. Permanecem pendentes WAF e testes de borda, revisão dos papéis PostgreSQL e restauração, CSP de scripts e observabilidade remota. Ver `SECURITY.md`.
+
+- Segunda rodada implementada e testada offline. Pendentes de verificação operacional: Turnstile no domínio real, configuração de borda e papéis e backups no PostgreSQL de produção. As validações dos fornecedores aguardam sessão avulsa autorizada.
