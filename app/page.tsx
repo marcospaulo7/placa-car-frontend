@@ -1,4 +1,7 @@
 import Link from 'next/link';
+import { headers } from 'next/headers';
+import { publicPageMetadata } from '../lib/public-seo';
+import { publicCanonical } from '../lib/public-indexing';
 import { ArrowRight, FileSearch, ListChecks, ScanLine, ShieldCheck, WalletCards } from 'lucide-react';
 import { SiteShell } from '../components/layout/site-shell';
 import { Card } from '../components/ui/card';
@@ -18,9 +21,20 @@ const questions = [
   ['Como acesso minhas consultas depois?', 'Abra Minhas consultas. Use o código temporário enviado ao e-mail que você informou na compra.'],
 ];
 
-export default function Home() {
+export const metadata = publicPageMetadata(
+  '/',
+  'Consulta de placa grátis e relatórios veiculares',
+  'Consulte a identificação de um veículo pela placa, veja marca, modelo e ano e confira as opções de relatórios de acordo com a cobertura disponível.',
+);
+
+export default async function Home() {
+  const canonical = publicCanonical('/');
+  const nonce = (await headers()).get('x-csp-nonce') ?? undefined;
+  const website = canonical ? { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Placa Car', url: canonical.href, inLanguage: 'pt-BR' } : null;
   return (
     <SiteShell>
+      {website && <script type="application/ld+json" nonce={nonce}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(website).replace(/</g, '\\u003c') }} />}
       <CommerceLandingView />
       <CommercialCatalog />
 
@@ -50,6 +64,14 @@ export default function Home() {
             </Card>
           ))}
         </div>
+      </section>
+
+      <section className="space-y-2 py-2" aria-labelledby="guia-compra">
+        <h2 id="guia-compra" className="font-display text-2xl font-bold tracking-tight">Vai comprar um carro usado?</h2>
+        <p className="text-sm text-slate-600">Saiba o que conferir na identificação, na documentação e na avaliação presencial antes de decidir.</p>
+        <Link href="/guia/compra-veiculo-usado" className="inline-flex items-center gap-2 font-semibold text-brand-700 underline">
+          Leia o guia de compra de veículo usado <ArrowRight size={16} aria-hidden="true" />
+        </Link>
       </section>
 
       <Card className="motion-reveal motion-card border-teal-200 bg-teal-50 p-5">
