@@ -323,3 +323,6 @@ Implementado com CSS nativo em `app/motion.css`, sem dependências novas. Entrad
 #### Destaque do botão de desbloqueio — 2026-12-17
 
 Implementado com o botão primário do design system, seta e largura total no celular. Validação com oito testes unitários, build, typecheck e Chromium com dados simulados a 390 px e 1440 px.
+
+### SEO de lançamento — 2026-12-17
+Branch `feature/seo-launch-20261217`, derivada da revisão comercial `6b8751b`. Metadados por página, canonical, compartilhamento social, WebSite JSON-LD, allowlist de sitemap, noindex e guia editorial de compra de usados implementados. Validação: dois testes unitários de indexação passaram e sintaxe de next.config.mjs verificada. Sem clone, build integral ou tráfego ao ambiente de produção. Não houve deploy, alteração de flags ou ativação de indexação. Próximos passos e critérios de liberação em `docs/SEO.md`.
