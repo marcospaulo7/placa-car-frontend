@@ -128,3 +128,7 @@ Validação local com testes unitários, build, typecheck e Chromium com dados s
 #### Motion design — 2026-12-17
 
 Implementado com CSS nativo em `app/motion.css`, sem dependências novas. Entrada da hero, scanner associado à requisição, entrada dos dados e dos atributos, realce dos planos e microinterações respeitam movimento reduzido. Animações de rolagem e FAQ usam melhoria progressiva conforme o suporte do navegador. Validação local com oito testes unitários, build, typecheck e Chromium com dados simulados em 1440 px e 390 px.
+
+#### Destaque do botão de desbloqueio — 2026-12-17
+
+Implementado com o botão primário do design system, seta e largura total no celular. Validação com oito testes unitários, build, typecheck e Chromium com dados simulados a 390 px e 1440 px.

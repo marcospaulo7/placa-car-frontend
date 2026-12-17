@@ -1,7 +1,8 @@
 'use client';
 
-import { BadgeCheck, CarFront, BellRing, CalendarDays, CircleDollarSign, ClipboardList, Clock3, Fuel, Gavel, Gauge, LockKeyhole, Settings, ShieldAlert, TrendingUp, Wrench, Zap } from 'lucide-react';
+import { ArrowRight, BadgeCheck, CarFront, BellRing, CalendarDays, CircleDollarSign, ClipboardList, Clock3, Fuel, Gavel, Gauge, LockKeyhole, Settings, ShieldAlert, TrendingUp, Wrench, Zap } from 'lucide-react';
 import type { Ref } from 'react';
+import { Button } from '../../components/ui/button';
 import { VehiclePlate } from '../../components/ui/vehicle-plate';
 import { paidPlans } from './commercial-coverage';
 
@@ -68,8 +69,8 @@ export function VehicleReportPreview({ onInterest }: { onInterest?: (interest: R
             <p className="font-semibold">{name} <span className="sr-only">bloqueado</span></p>
             <p className="text-sm text-slate-600">{description}</p>
           </div>
-          <a href={'#' + plan.headingId} aria-label={'Desbloquear ' + name + ' com ' + plan.name}
-            className="motion-action col-start-2 inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-brand-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-700"
+          <Button asChild className="group col-start-2 min-h-11 w-full justify-start gap-2 px-3 font-bold shadow-sm focus-visible:outline-brand-700 sm:w-fit sm:px-4">
+            <a href={'#' + plan.headingId} aria-label={'Desbloquear ' + name + ' com ' + plan.name}
             onClick={event => {
               const target = document.getElementById(plan.headingId);
               if (!target) return;
@@ -77,7 +78,12 @@ export function VehicleReportPreview({ onInterest }: { onInterest?: (interest: R
               onInterest?.({ category: id, field, plan: plan.code });
               target.focus({ preventScroll: true });
               target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-            }}><LockKeyhole size={14} aria-hidden="true" className="mr-1.5" />Desbloquear <span className="sr-only">com {plan.name}</span></a>
+            }}>
+              <LockKeyhole size={16} aria-hidden="true" className="shrink-0" />
+              Desbloquear
+              <ArrowRight size={16} aria-hidden="true" className="ml-auto shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 sm:ml-1" />
+            </a>
+          </Button>
           <p className="col-start-2 text-xs text-slate-600">{plan.name}</p>
         </li>)}
       </ul>
