@@ -114,3 +114,7 @@ A prévia gratuita apresenta placa, marca, modelo e ano-modelo. As linhas bloque
 A instrumentação acrescenta `field` e `cta_source` aos eventos existentes. Os eventos server-side `checkout_started` e `payment_approved` podem conter `first_cta_field` e `last_cta_field` quando há consentimento. O mesmo pedido conserva uma única atribuição para comparar primeiro e último clique sem duplicar a receita. Aplicar a migration 036 antes de publicar o frontend. Para rollback, reverter os serviços e conservar a coluna aditiva.
 
 Validação local: 8 testes do frontend e Chromium com mocks a 360 px e 1280 px. A simulação verificou foco no plano, checkout pausado, preço do catálogo e preservação da placa, sem repetir a consulta.
+
+#### Layout em duas colunas — 2026-12-17
+
+Implementado em `VehicleReportPreview`. Cada categoria usa duas colunas a partir de 768 px e uma coluna nas telas menores. Oito testes unitários, build e typecheck aprovados. Chromium com mocks confirmou uma coluna a 360 px e duas a 1280 px.

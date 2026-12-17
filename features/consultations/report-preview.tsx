@@ -58,15 +58,15 @@ export function VehicleReportPreview({ onInterest }: { onInterest?: (interest: R
     </header>
     {sections.map(({ id, title, icon: Icon, plan, fields }) => <section key={id} aria-labelledby={'preview-' + id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <h3 id={'preview-' + id} className="flex items-center gap-2 bg-slate-50 px-4 py-3 font-bold"><Icon size={19} aria-hidden="true" />{title}</h3>
-      <ul className="divide-y divide-slate-200">
-        {fields.map(([field, FieldIcon, name, description]) => <li key={field} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-          <FieldIcon size={18} aria-hidden="true" className="text-brand-900" />
+      <ul className="grid gap-3 border-t border-slate-200 p-3 md:grid-cols-2">
+        {fields.map(([field, FieldIcon, name, description]) => <li key={field} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[1fr_auto_auto] items-start gap-x-3 gap-y-2 rounded-xl border border-slate-200 p-3 sm:p-4">
+          <FieldIcon size={18} aria-hidden="true" className="mt-0.5 text-brand-900" />
           <div className="min-w-0">
             <p className="font-semibold">{name} <span className="sr-only">bloqueado</span></p>
             <p className="text-sm text-slate-600">{description}</p>
           </div>
           <a href={'#' + plan.headingId} aria-label={'Desbloquear ' + name + ' com ' + plan.name}
-            className="col-start-2 inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-brand-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-700 sm:col-start-3"
+            className="col-start-2 inline-flex min-h-11 w-fit items-center rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-brand-900 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-brand-700"
             onClick={event => {
               const target = document.getElementById(plan.headingId);
               if (!target) return;
@@ -75,7 +75,7 @@ export function VehicleReportPreview({ onInterest }: { onInterest?: (interest: R
               target.focus({ preventScroll: true });
               target.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
             }}><LockKeyhole size={14} aria-hidden="true" className="mr-1.5" />Desbloquear <span className="sr-only">com {plan.name}</span></a>
-          <p className="col-start-2 text-xs text-slate-600 sm:row-start-auto">{plan.name}</p>
+          <p className="col-start-2 text-xs text-slate-600">{plan.name}</p>
         </li>)}
       </ul>
     </section>)}
