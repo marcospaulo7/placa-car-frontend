@@ -36,7 +36,7 @@ export function Diagnostic() {
   return <>
     <EmailAccess email={email} onChange={setEmail} />
     {email && siteKey && <div className="space-y-4">
-      <TurnstileWidget key={attempt} siteKey={siteKey} onTokenChange={setToken} />
+      <TurnstileWidget key={attempt} siteKey={siteKey} onTokenChange={setToken} showDetails />
       <Button disabled={!token || busy} onClick={async () => {
         setBusy(true);
         setMessage('');

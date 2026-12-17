@@ -12,7 +12,7 @@ type TurnstileApi = {
     size: 'flexible';
     language: 'pt-br';
     callback: (token: string) => void;
-    'error-callback': () => void;
+    'error-callback': (code: string | number) => void;
     'expired-callback': () => void;
     'timeout-callback': () => void;
   }): string;
@@ -20,7 +20,25 @@ type TurnstileApi = {
   reset(widget: string): void;
 };
 
-export function TurnstileWidget({ siteKey, onTokenChange }: { siteKey: string; onTokenChange: (token: string) => void }) {
+function challengeError(value: string | number, showDetails: boolean) {
+  const code = String(value);
+  const generic = 'Não foi possível concluir a verificação de segurança.';
+  if (!showDetails || !/^\d{6}$/.test(code)) return generic;
+  const details: Record<string, string> = {
+    '110100': 'O Cloudflare rejeitou a chave pública do widget.',
+    '110110': 'O Cloudflare não encontrou o widget para esta chave pública.',
+    '110200': 'O Cloudflare não autorizou este domínio para o widget.',
+    '110500': 'O navegador não é compatível com o desafio.',
+    '200500': 'O iframe do Cloudflare não carregou. Confira se challenges.cloudflare.com está acessível neste navegador.',
+  };
+  return (details[code] ?? generic) + ' Código Cloudflare ' + code + '.';
+}
+
+export function TurnstileWidget({ siteKey, onTokenChange, showDetails = false }: {
+  siteKey: string;
+  onTokenChange: (token: string) => void;
+  showDetails?: boolean;
+}) {
   const nonce = useCspNonce();
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string>(null);
@@ -38,7 +56,7 @@ export function TurnstileWidget({ siteKey, onTokenChange }: { siteKey: string; o
         size: 'flexible',
         language: 'pt-br',
         callback(token) { onTokenChange(token); setError(''); },
-        'error-callback'() { onTokenChange(''); setError('Não foi possível concluir a verificação de segurança.'); },
+        'error-callback'(code) { onTokenChange(''); setError(challengeError(code, showDetails)); },
         'expired-callback'() { onTokenChange(''); setError('A verificação expirou. Verifique novamente.'); },
         'timeout-callback'() { onTokenChange(''); setError('A verificação expirou. Verifique novamente.'); },
       });
@@ -49,7 +67,7 @@ export function TurnstileWidget({ siteKey, onTokenChange }: { siteKey: string; o
       if (widget.current) turnstile.remove(widget.current);
       widget.current = null;
     };
-  }, [scriptReady, siteKey, onTokenChange]);
+  }, [scriptReady, siteKey, onTokenChange, showDetails]);
 
   return (
     <div className="space-y-2">
