@@ -17,6 +17,7 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400, headers });
   }
   const revoking = body.action === 'consent' && body.enabled === false;
+  if (request.headers.get('dnt') === '1' && !revoking) return new Response(null, { status: 403, headers });
   if (process.env.FEATURE_POSTHOG_ENABLED !== 'true' && !revoking) return new Response(null, { status: 503, headers });
 
   try {
