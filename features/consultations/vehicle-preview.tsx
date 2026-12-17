@@ -7,7 +7,9 @@ import { Card } from '../../components/ui/card';
 import { PlateInput } from '../../components/ui/vehicle-plate';
 import { trackCommerceEvent } from '../../lib/analytics/commerce';
 import { TurnstileWidget } from '../access/turnstile-widget';
-import { coveredFeatures, reportPlanLinks, type Coverage } from './commercial-coverage';
+import { coveredFeatures, type Coverage } from './commercial-coverage';
+
+import { VehicleIdentityCard, VehicleReportPreview, type ReportInterest } from './report-preview';
 
 type Vehicle = { plate: string; make: string; model: string; year?: number; modelYear?: number; manufactureYear?: number };
 type Preview = { kind: 'identified'; vehicle: Vehicle } | { kind: 'unavailable' | 'not_found' | 'limited' };
@@ -18,12 +20,13 @@ const messages = {
   limited: 'O limite de consultas gratuitas foi atingido. Tente novamente mais tarde.',
 };
 
-export function VehiclePreview({ siteKey, locked = false, plansId, coverage, reportCatalog = false, onChange, onResult }: {
+export function VehiclePreview({ siteKey, locked = false, plansId, coverage, reportCatalog = false, onChange, onResult, onInterest }: {
   siteKey: string;
   locked?: boolean;
   plansId?: string;
   coverage?: readonly Coverage[];
   reportCatalog?: boolean;
+  onInterest?: (interest: ReportInterest) => void;
   onChange?: () => void;
   onResult?: (plate: string, receipt?: string) => void;
 }) {
@@ -142,7 +145,11 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
       </Button>
     </form>
     <p role="alert" className="text-sm text-red-800 empty:sr-only">{error}</p>
-    {result && <Card className="space-y-4">
+    {reportCatalog && vehicle && <>
+      <VehicleIdentityCard vehicle={vehicle} heading={heading} />
+      <VehicleReportPreview onInterest={onInterest} />
+    </>}
+    {result && !(reportCatalog && vehicle) && <Card className="space-y-4">
       <h2 ref={heading} tabIndex={-1} className="text-xl font-bold">
         {result.kind === 'identified' ? 'Identificação gratuita do veículo' : 'Identificação veicular'}
       </h2>
@@ -168,23 +175,6 @@ export function VehiclePreview({ siteKey, locked = false, plansId, coverage, rep
                   className="grid h-full gap-1 rounded-lg border border-slate-200 bg-canvas p-3 hover:border-brand-700 hover:underline">{content}</a>
               : <div className="grid h-full gap-1 rounded-lg border border-slate-200 bg-canvas p-3">{content}</div>}</li>;
           })}
-        </ul>
-      </div>}
-      {reportCatalog && vehicle && <div className="space-y-2 border-t border-slate-200 pt-4">
-        <h3 className="text-sm font-semibold">Categorias previstas nos relatórios</h3>
-        <p className="text-sm text-slate-600">A composição depende da cobertura confirmada para cada plano.</p>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {reportPlanLinks.map(({ category, name, plan }) => <li key={name}>
-            <a href={'#' + plan.headingId} onClick={event => {
-              trackCommerceEvent('locked_field_clicked', { category, plan: plan.code });
-              trackCommerceEvent('report_cta_clicked', { category, plan: plan.code });
-              openPlans(event);
-            }}
-              className="grid h-full gap-1 rounded-lg border border-slate-200 bg-canvas p-3 hover:border-brand-700 hover:underline">
-              <span className="flex items-center gap-2 font-semibold"><LockKeyhole size={16} aria-hidden="true" />{name}</span>
-              <span className="text-sm text-slate-600">Ver plano {plan.name}</span>
-            </a>
-          </li>)}
         </ul>
       </div>}
       {!reportCatalog && (plansId

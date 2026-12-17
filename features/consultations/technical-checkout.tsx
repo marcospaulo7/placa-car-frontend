@@ -5,11 +5,14 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { EmailAccess } from '../access/email-access';
 import { CheckoutPriceChanged, EmailRequired, GuestCheckoutConfirmation, postGuestOrder, type Checkout } from './guest-orders';
+import { commerceAnalyticsAllowed } from '../../lib/analytics/commerce';
+import type { ReportAttribution } from './report-preview';
 import { money } from './vehicle-summary';
 
-export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose, onPriceChanged, checkoutKey }: {
+export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose, onPriceChanged, checkoutKey, attribution }: {
   plate: string; receipt: string; priceCents: number; onBusy: (busy: boolean) => void; onClose: () => void;
   onPriceChanged: () => Promise<void>;
+  attribution?: ReportAttribution;
   checkoutKey: (email: string, price: number) => string;
 }) {
   const [email, setEmail] = useState<string | null>();
@@ -33,6 +36,7 @@ export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose,
       const key = checkoutKey(email, priceCents);
       const order = await postGuestOrder<Checkout>({
         action: 'checkout', product: 'technical', plate, previewReceipt: receipt, expectedPriceCents: priceCents, key,
+        ...(attribution && commerceAnalyticsAllowed() ? { attribution } : {}),
       });
       setCheckout(order);
     } catch (error) {

@@ -106,3 +106,11 @@ Publicação verificada em 2026-12-14 com backend `0ef9faa` e frontend `54c7e64`
 - Hardening de payload, OTP, webhook, concorrência de prévia e cabeçalhos verificado offline. Permanecem pendentes WAF e testes de borda, revisão dos papéis PostgreSQL e restauração, CSP de scripts e observabilidade remota. Ver `SECURITY.md`.
 
 - Segunda rodada implementada e testada offline. Pendentes de verificação operacional: Turnstile no domínio real, configuração de borda e papéis e backups no PostgreSQL de produção. As validações dos fornecedores aguardam sessão avulsa autorizada.
+
+### Remodelação da prévia e conversão
+
+A prévia gratuita apresenta placa, marca, modelo e ano-modelo. As linhas bloqueadas indicam o plano correspondente e levam à oferta na mesma página, sem consultar fornecedores. Não há ativos autorizados no contrato público para mostrar imagens ou logos. O checkout usa o preço oficial e mantém os controles de disponibilidade existentes.
+
+A instrumentação acrescenta `field` e `cta_source` aos eventos existentes. Os eventos server-side `checkout_started` e `payment_approved` podem conter `first_cta_field` e `last_cta_field` quando há consentimento. O mesmo pedido conserva uma única atribuição para comparar primeiro e último clique sem duplicar a receita. Aplicar a migration 036 antes de publicar o frontend. Para rollback, reverter os serviços e conservar a coluna aditiva.
+
+Validação local: 8 testes do frontend e Chromium com mocks a 360 px e 1280 px. A simulação verificou foco no plano, checkout pausado, preço do catálogo e preservação da placa, sem repetir a consulta.

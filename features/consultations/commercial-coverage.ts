@@ -30,10 +30,3 @@ export const paidPlans = [
     description: 'Confira a procedência antes de fechar negócio. O plano prevê os dados do Raio-X e pesquisas de leilão, sinistro, roubo ou furto, recall e gravame (vínculo com financiamento ou alienação fiduciária), conforme a cobertura confirmada.',
   },
 ] as const;
-
-export const reportPlanLinks = [
-  { category: 'dados_tecnicos', name: 'Ficha técnica', plan: paidPlans[0] },
-  { category: 'fipe', name: 'Referências FIPE', plan: paidPlans[0] },
-  { category: 'procedencia', name: 'Histórico do veículo', plan: paidPlans[1] },
-  { category: 'recall', name: 'Recall', plan: paidPlans[1] },
-] as const;

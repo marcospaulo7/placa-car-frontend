@@ -7,8 +7,9 @@ import { VehiclePreview } from './vehicle-preview';
 import { paidPlans } from './commercial-coverage';
 import { GuestOrderForm } from './guest-orders';
 import { TechnicalCheckout } from './technical-checkout';
-import { trackCommerceEvent } from '../../lib/analytics/commerce';
+import { commerceAnalyticsAllowed, trackCommerceEvent } from '../../lib/analytics/commerce';
 import { money } from './vehicle-summary';
+import type { ReportAttribution, ReportInterest } from './report-preview';
 import { OwnerLookupForm } from './owner-lookup-form';
 
 async function publicConfig(path: string, signal: AbortSignal) {
@@ -31,6 +32,15 @@ export function CommercialCatalog() {
   const [identification, setIdentification] = useState<{ plate: string; receipt: string }>();
   const [showTechnicalCheckout, setShowTechnicalCheckout] = useState(false);
   const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [interest, setInterest] = useState<ReportAttribution>();
+  const [recommendedPlan, setRecommendedPlan] = useState<ReportInterest['plan']>();
+  function selectInterest(selection: ReportInterest) {
+    setRecommendedPlan(selection.plan);
+    setInterest(previous => commerceAnalyticsAllowed() ? { first: previous?.first ?? selection, last: selection } : undefined);
+    const properties = { ...selection, cta_source: 'locked_field' };
+    trackCommerceEvent('locked_field_clicked', properties);
+    trackCommerceEvent('report_cta_clicked', properties);
+  }
   const checkoutSection = useRef<HTMLDivElement>(null);
   const checkoutKeys = useRef(new Map<string, string>());
 
@@ -55,8 +65,8 @@ export function CommercialCatalog() {
   }, []);
 
   function openTechnicalCheckout() {
-    trackCommerceEvent('report_cta_clicked', { plan: 'technical' });
-    trackCommerceEvent('plan_selected', { plan: 'technical' });
+    trackCommerceEvent('report_cta_clicked', { plan: 'technical', cta_source: 'plan_card' });
+    trackCommerceEvent('plan_selected', { plan: 'technical', cta_source: 'plan_card' });
     setShowTechnicalCheckout(true);
   }
 
@@ -84,8 +94,8 @@ export function CommercialCatalog() {
   if (legacy) return <GuestOrderForm inline fallback={<OwnerLookupForm publicLookup inline />} />;
 
   return <div className="space-y-5">
-    {siteKey ? <VehiclePreview siteKey={siteKey} locked={checkoutBusy} reportCatalog
-      onChange={() => { setIdentification(undefined); setShowTechnicalCheckout(false); }}
+    {siteKey ? <VehiclePreview siteKey={siteKey} locked={checkoutBusy} reportCatalog onInterest={selectInterest}
+      onChange={() => { setIdentification(undefined); setShowTechnicalCheckout(false); setInterest(undefined); setRecommendedPlan(undefined); }}
       onResult={(plate, receipt) => setIdentification(receipt ? { plate, receipt } : undefined)} /> : <p role="status">
       {siteKey === undefined ? 'Verificando disponibilidade…' : 'A identificação gratuita está temporariamente indisponível.'}
     </p>}
@@ -93,16 +103,19 @@ export function CommercialCatalog() {
       <h2 id="planos" className="text-2xl font-bold">Planos de consulta</h2>
       <div className="grid gap-3 md:grid-cols-3">
         <Card className="space-y-2">
-          <h3 className="text-lg font-bold">Consulta Gratuita · R$ 0,00</h3>
+          <h3 className="text-lg font-bold">Consulta Gratuita</h3>
           <p className="text-sm text-slate-600">Descubra qual é o veículo pela placa. Confira marca, modelo e ano antes de escolher um relatório.</p>
         </Card>
         {paidPlans.map(plan => {
           const price = plan.code === 'technical' ? technicalPrice : undefined;
           const available = siteKey && price !== undefined;
-          return <Card key={plan.code} className="flex flex-col items-start gap-2">
+          const recommended = recommendedPlan === plan.code;
+          return <Card key={plan.code} className={'flex flex-col items-start gap-2 '+ (recommended ? 'ring-2 ring-brand-700' : '')}>
+            {recommended && <p role="status" className="rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-brand-900">Plano para a informação selecionada</p>}
             <h3 id={plan.headingId} tabIndex={-1} className="scroll-mt-6 text-lg font-bold">
-              {plan.name}{available ? ' · ' + money(price) : ''}
+              {plan.name}
             </h3>
+            {available && <><p className="text-2xl font-bold">{money(price)}</p><p className="text-xs text-slate-600">Pagamento único via Mercado Pago</p></>}
             <p className="grow text-sm text-slate-600">{plan.description}{!available && ' A composição ainda está em validação.'}</p>
             {!available && <p className="text-sm font-semibold">Temporariamente indisponível</p>}
             {available && !identification && <p className="text-sm">Identifique uma placa para contratar.</p>}
@@ -117,7 +130,7 @@ export function CommercialCatalog() {
     {showTechnicalCheckout && identification && technicalPrice !== undefined && (
       <div ref={checkoutSection} tabIndex={-1} className="scroll-mt-6">
         <TechnicalCheckout plate={identification.plate} receipt={identification.receipt} priceCents={technicalPrice}
-          checkoutKey={checkoutKey} onBusy={setCheckoutBusy} onClose={closeTechnicalCheckout} onPriceChanged={refreshTechnicalPrice} />
+          attribution={interest} checkoutKey={checkoutKey} onBusy={setCheckoutBusy} onClose={closeTechnicalCheckout} onPriceChanged={refreshTechnicalPrice} />
       </div>
     )}
   </div>;

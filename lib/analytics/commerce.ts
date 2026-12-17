@@ -32,7 +32,7 @@ export function commerceAnalyticsAllowed() {
 }
 
 export function trackCommerceEvent(event: BrowserCommerceEvent, properties: {
-  plan?: string; category?: string; reason?: string; durationMs?: number;
+  plan?: string; category?: string; field?: string; cta_source?: string; reason?: string; durationMs?: number;
 } = {}) {
   if (!commerceAnalyticsAllowed()) return;
   const device = window.innerWidth < 640 ? 'mobile' : window.innerWidth < 1024 ? 'tablet' : 'desktop';
