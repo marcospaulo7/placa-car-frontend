@@ -25,7 +25,7 @@ export function SiteShell({ children, compact = false, className }: { children: 
       </main>
       <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 py-6 text-sm text-slate-600">
         <Link href="/" className="font-display font-bold text-brand-900">Placa Car</Link>
-        <Link href="/minhas-consultas" className="underline underline-offset-4">Minhas consultas</Link>
+        <nav aria-label="Links úteis" className="flex flex-wrap gap-4"><Link href="/minhas-consultas" className="underline underline-offset-4">Minhas consultas</Link><Link href="/ajuda" className="underline underline-offset-4">Ajuda</Link><Link href="/exemplo-relatorio" className="underline underline-offset-4">Relatório de exemplo</Link></nav>
       </footer>
     </div>
   );

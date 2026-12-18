@@ -132,3 +132,36 @@ Implementado com CSS nativo em `app/motion.css`, sem dependências novas. Entrad
 #### Destaque do botão de desbloqueio — 2026-12-17
 
 Implementado com o botão primário do design system, seta e largura total no celular. Validação com oito testes unitários, build, typecheck e Chromium com dados simulados a 390 px e 1440 px.
+
+### SEO de lançamento — 2026-12-17
+| Item | Status | Ação restante |
+|---|---|---|
+| Metadados, canonical, Open Graph, Twitter, WebSite JSON-LD | Implementado | Validar HTML e CSP após integração da feature. |
+| Sitemap com allowlist e noindex privado | Implementado | Conferir metadados e cabeçalhos em produção antes da liberação. |
+| Guia editorial de compra de usados | Implementado | Revisar conteúdo e ampliar com pesquisa de palavras-chave. |
+| Domínio definitivo e Search Console | Pendente | Definir domínio, verificar propriedade, enviar sitemap e aprovar indexação. |
+| Core Web Vitals | Pendente | Medir performance real após integração. |
+
+Ver `docs/SEO.md`. Indexação não ativada neste incremento.
+
+### Operação comercial — 2026-12-17
+| Item | Status | Ação restante |
+|---|---|---|
+| Painel administrativo agregado | Implementado | Validar autenticação, SQL, integração e ativar flag com segredo exclusivo |
+| Sinais operacionais e custos | Parcial | Conciliação de taxas, testes de alertas e decisão sobre notificações push |
+| Recuperação de pedidos | Parcial | Worker existente preservado; reprocessamento manual requer prova de cobrança e auditoria |
+| Atendimento, exemplo, comparação e feedback | Implementado | Configurar contato, validar frontend e eventos com consentimento |
+| E-mail transacional HTML | Implementado | Testar transporte simulado e revisar entrega |
+| Termos e privacidade | Pendente | Identidade e revisão ao operador |
+
+Ver docs/OPERATIONS.md. Sem publicação ou liberação comercial.
+
+### Incremento de implementação — 2026-12-18
+- Implementado: triagem agregada, somente leitura, de jobs em revisão no painel administrativo, com indicação de ação por motivo e compatibilidade com backend anterior. Validação adiada para etapa separada.
+- Pendente: interface do checkout Histórico após integração do backend; recuperação administrativa com escrita não foi implementada.
+
+### Histórico do Veículo — 2026-12-18
+Implementado: oferta dinâmica do Histórico conforme capabilities, preço obtido do backend, checkout por e-mail e receipt, chave de idempotência separada por plano, exibição do relatório com dados técnicos e categorias CredPro, impressão/PDF e histórico privado. Validação e ativação comercial em outra etapa.
+
+### Consolidação de release — 2026-12-18
+Integração autorizada do frontend de operações e Histórico em release/commercial-v1. Backend consolidado no commit 63b3883 com migração 038 (037 preservada para o Raio-X). O Raio-X usa preço e disponibilidade do backend; Histórico segue fechado por configuração e produto inativo. Nenhuma configuração comercial alterada ou consulta tarifada. Validação funcional posterior pelo responsável.

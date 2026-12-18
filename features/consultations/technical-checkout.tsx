@@ -10,12 +10,13 @@ import { commerceAnalyticsAllowed } from '../../lib/analytics/commerce';
 import type { ReportAttribution } from './report-preview';
 import { money } from './vehicle-summary';
 
-export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose, onPriceChanged, checkoutKey, attribution }: {
-  plate: string; receipt: string; priceCents: number; onBusy: (busy: boolean) => void; onClose: () => void;
+export function TechnicalCheckout({ product = 'technical', plate, receipt, priceCents, onBusy, onClose, onPriceChanged, checkoutKey, attribution }: {
+  product?: 'technical' | 'full'; plate: string; receipt: string; priceCents: number; onBusy: (busy: boolean) => void; onClose: () => void;
   onPriceChanged: () => Promise<void>;
   attribution?: ReportAttribution;
   checkoutKey: (email: string, price: number) => string;
 }) {
+  const title=product==='full'?'Histórico do Veículo':'Raio-X do Veículo';
   const [email, setEmail] = useState<string | null>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -36,7 +37,7 @@ export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose,
     try {
       const key = checkoutKey(email, priceCents);
       const order = await postGuestOrder<Checkout>({
-        action: 'checkout', product: 'technical', plate, previewReceipt: receipt, expectedPriceCents: priceCents, key,
+        action: 'checkout', product, plate, previewReceipt: receipt, expectedPriceCents: priceCents, key,
         ...(attribution && commerceAnalyticsAllowed() ? { attribution } : {}),
       });
       setCheckout(order);
@@ -51,11 +52,11 @@ export function TechnicalCheckout({ plate, receipt, priceCents, onBusy, onClose,
     }
   }
 
-  if (checkout) return <GuestCheckoutConfirmation checkout={{ ...checkout, plate, product: 'technical' }}
+  if (checkout) return <GuestCheckoutConfirmation checkout={{ ...checkout, plate, product }}
     onBack={onClose} />;
 
-  return <Card className="space-y-4 border-t-4 border-t-brand-600 shadow-automotive" aria-label="Preparar pedido de Raio-X do Veículo">
-    <h3 className="font-display text-2xl font-bold">Raio-X do Veículo · {money(priceCents)}</h3>
+  return <Card className="space-y-4 border-t-4 border-t-brand-600 shadow-automotive" aria-label={"Preparar pedido de "+title}>
+    <h3 className="font-display text-2xl font-bold">{title} · {money(priceCents)}</h3>
     <p className="flex items-center gap-2 text-sm font-semibold text-brand-700"><ShieldCheck size={18} aria-hidden="true" /> Pagamento via Mercado Pago</p>
     <p className="text-sm text-slate-700">Placa {plate}. Confirme seu e-mail para acessar o pedido e o relatório.</p>
     {!busy && <EmailAccess email={email} onChange={onEmailChange} />}

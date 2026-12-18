@@ -1,7 +1,9 @@
 import type { MetadataRoute } from 'next';
-import { publicIndexingOrigin } from '../lib/public-indexing';
+import { publicCanonical, publicIndexablePaths } from '../lib/public-indexing';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const origin = publicIndexingOrigin();
-  return origin ? [{ url: origin.href }] : [];
+  return publicIndexablePaths.flatMap(path => {
+    const canonical = publicCanonical(path);
+    return canonical ? [{ url: canonical.href }] : [];
+  });
 }

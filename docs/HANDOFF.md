@@ -323,3 +323,23 @@ Implementado com CSS nativo em `app/motion.css`, sem dependências novas. Entrad
 #### Destaque do botão de desbloqueio — 2026-12-17
 
 Implementado com o botão primário do design system, seta e largura total no celular. Validação com oito testes unitários, build, typecheck e Chromium com dados simulados a 390 px e 1440 px.
+
+### SEO de lançamento — 2026-12-17
+Branch `feature/seo-launch-20261217`, derivada da revisão comercial `6b8751b`. Metadados por página, canonical, compartilhamento social, WebSite JSON-LD, allowlist de sitemap, noindex e guia editorial de compra de usados implementados. Validação: dois testes unitários de indexação passaram e sintaxe de next.config.mjs verificada. Sem clone, build integral ou tráfego ao ambiente de produção. Não houve deploy, alteração de flags ou ativação de indexação. Próximos passos e critérios de liberação em `docs/SEO.md`.
+
+### Operação comercial — 2026-12-17
+Incremento na branch feature/operations-launch-20261217. Painel agregado e privado por flag, BFF e e-mail verificado autorizado; comparação, auxílio, exemplo, feedback consentido e e-mails HTML. A branch frontend parte da feature SEO para conservar aquela entrega. Ver docs/OPERATIONS.md. Testes offline isolados de autorização, escape de HTML e sanitização de feedback; sem execução de banco, build integral, integração ou deploy nesta sessão. Não houve tráfego de fornecedores, pagamentos, e-mails ou alteração de configuração real.
+
+### Preparação de integração — 2026-12-17
+Branches de operação comercial comparadas com release/commercial-v1, sem divergência na base no momento da conferência. Configuração administrativa e contato de atendimento provisionados no Railway sem redeploy; a feature administrativa permanece desativada. Não registrar o endereço administrativo nem valores de segredos neste arquivo.
+Revisão adicional: tipagem estrita do escape HTML, limitação do painel após autorização, revogação local de analytics mesmo em caso de falha remota, DNT e classificação de referência interna. Sete testes unitários isolados aprovados nos dois repositórios (SEO, autorização, escape e sanitização). Build completo, SQL em PostgreSQL descartável e testes de integração não executados. Não há resultados de CI disponíveis nas branches verificadas; não confundir ausência de checks com aprovação.
+Sequência: typecheck, build e testes offline em ambos, validar SQL agregado e isolamento administrativo em ambiente local descartável; integrar backend antes do frontend; manter flags administrativas e comerciais desligadas até aceite; somente depois configurar indexação com o domínio definitivo e Search Console. Validar CredPro exclusivamente em sandbox com a chave existente, confirmando ambiente e preço/cobertura antes de autorizar vendas; não repetir solicitações tarifadas. Precificação depende da aprovação do responsável e custo real. Termos e privacidade dependem de identificação jurídica e revisão de retenção. Atendimento público deve ter recebimento confirmado pelo responsável. Sem pagamentos, envios, consultas tarifadas ou alteração de domínio neste incremento.
+
+### Incremento de implementação — 2026-12-18
+Painel de administração exibe triagem por pagamento, entrega, cobrança, componente de relatório, relatório existente e investigação manual (6073803). Backend 417cfeb disponibiliza os totais; se ausentes, mostra indisponibilidade do detalhamento. Mantidos autorização, flag, ausência de PII e acesso somente leitura. Sem testes, build, merge, deploy ou tráfego real nesta rodada. Validação posterior pelo responsável. O Histórico permanece comercialmente fechado até completar checkout e processamento.
+
+### Histórico do Veículo — 2026-12-18
+Integração frontend na branch feature/operations-launch-20261217 (d20deb, 0a8e53d, d3732a3, 9c855b3). Reutiliza formulário de checkout com SKU técnico ou full, preços e flags do backend, OTP, receipt e confirmação Mercado Pago. Relatório full projeta provenance e exibe categoria encontrada, sem registro na fonte ou indisponível; mantém dados técnicos e PDF via impressão. Backend precisa da migration 038 e das configurações comerciais reais antes de disponibilizar oferta. Não houve testes, builds, publicação ou tráfego; preço do Histórico não foi aprovado nesta sessão.
+
+### Consolidação de release — 2026-12-18
+Integração autorizada do frontend de operações e Histórico em release/commercial-v1. Backend consolidado no commit 63b3883 com migração 038 (037 preservada para o Raio-X). O Raio-X usa preço e disponibilidade do backend; Histórico segue fechado por configuração e produto inativo. Nenhuma configuração comercial alterada ou consulta tarifada. Validação funcional posterior pelo responsável.

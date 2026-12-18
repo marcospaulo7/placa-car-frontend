@@ -6,12 +6,17 @@ import { publicIndexingOrigin } from '../lib/public-indexing';
 import { CommercePreferences } from '../features/analytics/commerce-preferences';
 import './globals.css';
 
-const indexing = publicIndexingOrigin() !== null;
+const indexingOrigin = publicIndexingOrigin();
 
 export const metadata: Metadata = {
   title: { default: 'Placa Car | Consulta veicular pela placa', template: '%s | Placa Car' },
   description: 'Consulte informações do veículo, referências FIPE e opções de relatórios de histórico. Disponibilidade conforme as fontes consultadas.',
-  robots: { index: indexing, follow: indexing },
+  // Deny indexing by default; only explicit public pages override this policy.
+  robots: { index: false, follow: false },
+  ...(indexingOrigin ? { metadataBase: indexingOrigin } : {}),
+  ...(indexingOrigin && process.env.GOOGLE_SITE_VERIFICATION?.trim() ? {
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION.trim() },
+  } : {}),
   openGraph: {
     title: 'Placa Car | Consulta veicular',
     description: 'Informações para avaliar um veículo antes da compra.',
