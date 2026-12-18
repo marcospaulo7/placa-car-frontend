@@ -337,3 +337,6 @@ Sequência: typecheck, build e testes offline em ambos, validar SQL agregado e i
 
 ### Incremento de implementação — 2026-12-18
 Painel de administração exibe triagem por pagamento, entrega, cobrança, componente de relatório, relatório existente e investigação manual (6073803). Backend 417cfeb disponibiliza os totais; se ausentes, mostra indisponibilidade do detalhamento. Mantidos autorização, flag, ausência de PII e acesso somente leitura. Sem testes, build, merge, deploy ou tráfego real nesta rodada. Validação posterior pelo responsável. O Histórico permanece comercialmente fechado até completar checkout e processamento.
+
+### Histórico do Veículo — 2026-12-18
+Integração frontend na branch feature/operations-launch-20261217 (d20deb, 0a8e53d, d3732a3, 9c855b3). Reutiliza formulário de checkout com SKU técnico ou full, preços e flags do backend, OTP, receipt e confirmação Mercado Pago. Relatório full projeta provenance e exibe categoria encontrada, sem registro na fonte ou indisponível; mantém dados técnicos e PDF via impressão. Backend precisa da migration 037 e das configurações comerciais reais antes de disponibilizar oferta. Não houve testes, builds, publicação ou tráfego; preço do Histórico não foi aprovado nesta sessão.
