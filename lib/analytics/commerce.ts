@@ -15,10 +15,12 @@ function acquisition() {
   const medium = url.searchParams.get('utm_medium')?.toLowerCase();
   const campaign = url.searchParams.get('utm_campaign')?.toLowerCase();
   const paid = medium && ['cpc', 'paid', 'paid_search', 'paid_social'].includes(medium);
+  let externalReferrer = false;
+  try { externalReferrer = Boolean(document.referrer && new URL(document.referrer).origin !== url.origin); } catch { /* Ignore invalid referrer. */ }
   const channel = paid ? (source && ['meta', 'facebook', 'instagram', 'tiktok', 'youtube'].includes(source)
     ? 'paid_social' : 'paid_search')
     : medium && ['organic', 'social', 'email', 'referral'].includes(medium) ? medium
-    : document.referrer ? 'referral' : 'direct';
+    : externalReferrer ? 'referral' : 'direct';
   return {
     ...(source && sources.includes(source) ? { utmSource: source } : {}),
     ...(medium && mediums.includes(medium) ? { utmMedium: medium } : {}),
