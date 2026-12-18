@@ -19,3 +19,6 @@
 
 ## Validação deste incremento
 Dois testes offline de indexação aprovados em Node 24; sintaxe de next.config.mjs verificada. Build integral, renderização, auditoria de performance, Search Console e indexação real não executados nesta sessão. Nenhuma mudança no Railway, cobrança, consulta a fornecedor ou habilitação comercial.
+
+### Ativação de SEO — 2026-12-18
+Responsável optou pelo subdomínio Railway existente, sem novo domínio ou infraestrutura. Verificação Search Console por arquivo HTML público permanente. Configurar PUBLIC_INDEXING_ENABLED=true e APP_BASE_URL com a mesma origem HTTPS pública já usada pela proteção de origem. Apenas home e guia de usados integram o sitemap; áreas privadas permanecem com noindex e autenticação. Próximas ações: confirmar propriedade e enviar sitemap no Search Console; monitorar indexação. Nenhuma consulta veicular, compra ou alteração de flags comerciais.

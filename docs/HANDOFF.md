@@ -343,3 +343,6 @@ Integração frontend na branch feature/operations-launch-20261217 (d20deb, 0a8e
 
 ### Consolidação de release — 2026-12-18
 Integração autorizada do frontend de operações e Histórico em release/commercial-v1. Backend consolidado no commit 63b3883 com migração 038 (037 preservada para o Raio-X). O Raio-X usa preço e disponibilidade do backend; Histórico segue fechado por configuração e produto inativo. Nenhuma configuração comercial alterada ou consulta tarifada. Validação funcional posterior pelo responsável.
+
+### Ativação de SEO — 2026-12-18
+Responsável optou pelo subdomínio Railway existente, sem novo domínio ou infraestrutura. Verificação Search Console por arquivo HTML público permanente. Configurar PUBLIC_INDEXING_ENABLED=true e APP_BASE_URL com a mesma origem HTTPS pública já usada pela proteção de origem. Apenas home e guia de usados integram o sitemap; áreas privadas permanecem com noindex e autenticação. Próximas ações: confirmar propriedade e enviar sitemap no Search Console; monitorar indexação. Nenhuma consulta veicular, compra ou alteração de flags comerciais.
