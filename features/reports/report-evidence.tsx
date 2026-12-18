@@ -1,12 +1,14 @@
 import { AlertCircle, CircleCheck, CircleHelp } from 'lucide-react';
 import { Card } from '../../components/ui/card';
 
+type FullCategory = 'auction'|'accident'|'theft'|'recall'|'lien'|'judicialRestriction'|'administrativeRestriction';
+const fullSections:readonly [FullCategory,string][]=[['auction','Leilão'],['accident','Sinistro'],['theft','Roubo ou furto'],['recall','Recall'],['lien','Gravame'],['judicialRestriction','Restrição judicial'],['administrativeRestriction','Restrição administrativa']];
 type Evidence = { status?: string; source?: string; details?: { occurrenceCount?: number } };
 const sections = [
   ['auction', 'Leilão'], ['accident', 'Sinistro'], ['theft', 'Roubo ou furto'], ['restrictions', 'Restrições'],
 ] as const;
 
-export type ReportEvidenceData = Partial<Record<(typeof sections)[number][0] | 'recall', Evidence>>;
+export type ReportEvidenceData = Partial<Record<(typeof sections)[number][0] | FullCategory, Evidence>> & {provenance?:Partial<Record<FullCategory,'found'|'not_found'|'unavailable'>>};
 type EvidenceStatus = 'found' | 'not_found' | 'unavailable' | 'not_covered';
 
 const indicators = {
@@ -52,15 +54,15 @@ function sourceLabel(source?: string) {
   if (source === 'credpro') return 'CredPro';
 }
 
-export function ReportEvidence({ report, heading: Heading = 'h2', commercialV1 }: {
-  report: ReportEvidenceData; heading?: 'h2' | 'h3' | 'h4'; commercialV1?: boolean;
+export function ReportEvidence({ report, heading: Heading = 'h2', commercialV1, full }: {
+  report: ReportEvidenceData; heading?: 'h2' | 'h3' | 'h4'; commercialV1?: boolean; full?:boolean;
 }) {
   const counts = { found: 0, not_found: 0, unavailable: 0, not_covered: 0 };
-  const includedSections = commercialV1
+  const includedSections = full ? fullSections.filter(([key])=>['auction','accident','theft','recall','lien'].includes(key) || report.provenance?.[key]!==undefined) : commercialV1
     ? sections.filter(([key]) => key !== 'restrictions')
     : report.recall ? [...sections, ['recall', 'Recall'] as const] : sections;
   const categories = includedSections.map(([key, label]) => {
-    const item = report[key];
+    const item:Evidence|undefined = full ? {status:report.provenance?.[key as FullCategory],source:'credpro'} : report[key];
     const status = evidenceStatus(item?.status);
     counts[status] += 1;
     return { key, label, item, status };
