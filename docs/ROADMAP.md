@@ -159,3 +159,6 @@ Ver docs/OPERATIONS.md. Sem publicação ou liberação comercial.
 ### Incremento de implementação — 2026-12-18
 - Implementado: triagem agregada, somente leitura, de jobs em revisão no painel administrativo, com indicação de ação por motivo e compatibilidade com backend anterior. Validação adiada para etapa separada.
 - Pendente: interface do checkout Histórico após integração do backend; recuperação administrativa com escrita não foi implementada.
+
+### Histórico do Veículo — 2026-12-18
+Implementado: oferta dinâmica do Histórico conforme capabilities, preço obtido do backend, checkout por e-mail e receipt, chave de idempotência separada por plano, exibição do relatório com dados técnicos e categorias CredPro, impressão/PDF e histórico privado. Validação e ativação comercial em outra etapa.
