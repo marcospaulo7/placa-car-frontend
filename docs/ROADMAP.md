@@ -155,3 +155,7 @@ Ver `docs/SEO.md`. Indexação não ativada neste incremento.
 | Termos e privacidade | Pendente | Identidade e revisão ao operador |
 
 Ver docs/OPERATIONS.md. Sem publicação ou liberação comercial.
+
+### Incremento de implementação — 2026-12-18
+- Implementado: triagem agregada, somente leitura, de jobs em revisão no painel administrativo, com indicação de ação por motivo e compatibilidade com backend anterior. Validação adiada para etapa separada.
+- Pendente: interface do checkout Histórico após integração do backend; recuperação administrativa com escrita não foi implementada.
