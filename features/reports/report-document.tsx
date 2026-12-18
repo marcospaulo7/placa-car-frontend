@@ -16,7 +16,8 @@ type VehicleIdentity = Pick<Vehicle, 'plate' | 'make' | 'model' | 'year'> & {
 };
 
 export type ReportData = ReportEvidenceData & {
-  plan?: 'technical';
+  plan?: 'technical' | 'full';
+  provenance?: Partial<Record<'auction'|'accident'|'theft'|'recall'|'lien'|'judicialRestriction'|'administrativeRestriction','found'|'not_found'|'unavailable'>>;
   technical?: Record<string, string>;
   vehicleIdentity?: VehicleIdentity;
   vehicleDetails?: Vehicle;
@@ -114,6 +115,7 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, det
   const headingId = useId();
   const { vehicleIdentity, vehicleDetails } = report;
   const technical = report.plan === 'technical';
+  const full=report.plan==='full';
   const vehicle = vehicleIdentity ?? vehicleDetails;
   const source = vehicleIdentity?.source;
   const date = vehicleIdentity?.consultedAt;
@@ -155,8 +157,8 @@ export function ReportDocument({ id, title, heading: Heading = 'h2', report, det
           )}
         </Card>
       ) : <Card><p>Identificação indisponível para este relatório.</p></Card>}
-      {technical || commercialV1 ? <CommercialReportDetails report={report} technical={technical} /> : details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
-      {evidence && !technical && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} commercialV1={commercialV1} />}
+      {technical || full || commercialV1 ? <CommercialReportDetails report={report} technical={technical || full} /> : details && vehicleDetails && <VehicleSummary vehicle={vehicleDetails} scope="report" />}
+      {evidence && !technical && <ReportEvidence heading={Heading === 'h3' ? 'h4' : Heading === 'h2' ? 'h3' : 'h2'} report={report} commercialV1={commercialV1} full={full} />}
     </section>
   );
 }
