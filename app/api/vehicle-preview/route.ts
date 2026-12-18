@@ -1,3 +1,4 @@
+import { createIngressGate } from '../../../lib/server/ingress-gate';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
 import { cookies } from 'next/headers';
@@ -40,7 +41,10 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
+const gate = createIngressGate(12);
+export function POST(request: Request) { return gate(() => handlePost(request)); }
+
+async function handlePost(request: Request) {
   if (!isTrustedOrigin(request.headers.get('origin'))) return Response.json({ code: 'FORBIDDEN' }, { status: 403, headers });
   const body = await readSmallJson(request);
   const plate = body?.plate;

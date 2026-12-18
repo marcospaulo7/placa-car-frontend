@@ -1,3 +1,4 @@
+import { createIngressGate } from '../../../lib/server/ingress-gate';
 import { readAnalyticsSession } from '../../../lib/server/analytics-session';
 import { randomBytes } from 'node:crypto';
 import { cookies } from 'next/headers';
@@ -47,4 +48,5 @@ async function forward(request?: Request) {
 }
 
 export function GET() { return forward(); }
-export function POST(request: Request) { return forward(request); }
+const gate = createIngressGate(12);
+export function POST(request: Request) { return gate(() => forward(request)); }

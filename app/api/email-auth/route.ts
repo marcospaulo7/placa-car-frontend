@@ -1,3 +1,4 @@
+import { createIngressGate } from '../../../lib/server/ingress-gate';
 import { readAnalyticsSession } from '../../../lib/server/analytics-session';
 import { cookies } from 'next/headers';
 import { browserSession, emailCookie, sessionCookieOptions, sessionPattern } from '../../../lib/server/browser-session';
@@ -6,7 +7,10 @@ import { isTrustedOrigin } from '../../../lib/server/request-origin';
 
 const headers = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' };
 
-export async function POST(request: Request) {
+const gate = createIngressGate(12);
+export function POST(request: Request) { return gate(() => handlePost(request)); }
+
+async function handlePost(request: Request) {
   if (!isTrustedOrigin(request.headers.get('origin'))) return Response.json({ code: 'FORBIDDEN' }, { status: 403, headers });
   const body = await readSmallJson(request);
   const action = body?.action;
