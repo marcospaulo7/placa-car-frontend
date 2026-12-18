@@ -124,12 +124,12 @@ export function CommercialCatalog() {
               {plan.name}
             </h3>
             {available && <><p className="text-2xl font-bold">{money(price)}</p><p className="text-xs text-slate-600">Pagamento único via Mercado Pago</p></>}
-            <p className="grow text-sm text-slate-600">{plan.description}{!available && ' A composição ainda está em validação.'}</p>
-            {!available && <p className="text-sm font-semibold">Temporariamente indisponível</p>}
+            <p className="grow text-sm text-slate-600">{plan.description}{!available && plan.code !== 'full' && ' A composição ainda está em validação.'}</p>
+            {!available && plan.code !== 'full' && <p className="text-sm font-semibold">Temporariamente indisponível</p>}
             {available && !identification && <p className="text-sm">Identifique uma placa para contratar.</p>}
             <Button type="button" disabled={!available || !identification || checkoutBusy || Boolean(selectedPlan)}
               variant={available ? 'primary' : 'secondary'} className="whitespace-normal text-left" onClick={()=>openCheckout(plan.code)}>
-              {plan.cta}
+              {plan.code === 'full' && !available ? 'Em breve...' : plan.cta}
             </Button>
           </Card>;
         })}
