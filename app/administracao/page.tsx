@@ -11,7 +11,15 @@ export const metadata: Metadata = { title:'Administração', robots:{ index:fals
 type Plan = { plan:string; funded_orders:number; ready_orders:number; gross_cents:number };
 type Cost = { provider:string; plan:string; requests:number; confirmed_cents:number; unconfirmed_cents:number; uncertain_requests:number };
 type Provider = { provider:string; insufficient_balance:number; failures:number; requests:number };
-type Snapshot = { generatedAt:string; monthStart:string; plans:Plan[]; costs:Cost[]; providers:Provider[]; reviewJobs:number; lateOrders:number; dailyReservedCents:number; monthlyReservedCents:number; dailyLimitCents:number|null; monthlyLimitCents:number|null };
+type Snapshot = { generatedAt:string; monthStart:string; plans:Plan[]; costs:Cost[]; providers:Provider[]; reviewJobs:number; reviewReasons?:{reason:string;total:number}[]; lateOrders:number; dailyReservedCents:number; monthlyReservedCents:number; dailyLimitCents:number|null; monthlyLimitCents:number|null };
+const reviewLabels:Record<string,{title:string;action:string}> = {
+  delivery_review:{title:'Entrega em revisão',action:'Conferir a entrega e a janela de idempotência do e-mail.'},
+  payment_review:{title:'Pagamento em revisão',action:'Conciliar o pagamento e eventuais estornos no Mercado Pago.'},
+  charge_review:{title:'Cobrança do fornecedor em revisão',action:'Conciliar o lançamento antes de qualquer nova consulta.'},
+  component_review:{title:'Componente de relatório em revisão',action:'Investigar a resposta e a cobertura do fornecedor.'},
+  report_exists:{title:'Relatório já existente',action:'Conferir a disponibilidade e o acesso do comprador.'},
+  manual_investigation:{title:'Investigação manual',action:'Conferir o histórico do pedido e do worker.'},
+};
 const money = (cents:number) => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
 async function loadSnapshot(): Promise<Snapshot | null> {
   const secret = process.env.OPERATIONS_ADMIN_BFF_SECRET;
@@ -60,6 +68,15 @@ export default async function OperationsAdmin() {
       <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th scope="col">Fornecedor</th><th scope="col">Plano</th><th scope="col">Chamadas</th><th scope="col">Confirmado</th><th scope="col">Não confirmado</th><th scope="col">Incertas</th></tr></thead><tbody>
         {snapshot.costs.map(p=><tr key={p.provider+':'+p.plan} className="border-t border-slate-200"><td className="py-2">{p.provider}</td><td>{p.plan}</td><td>{p.requests}</td><td>{money(p.confirmed_cents)}</td><td>{money(p.unconfirmed_cents)}</td><td>{p.uncertain_requests}</td></tr>)}
       </tbody></table></div>}
+    </Card>
+    <Card className="space-y-3"><h2 className="font-bold text-lg">Triagem de pedidos em revisão</h2>
+      {!snapshot.reviewReasons ? <p>Detalhamento temporariamente indisponível.</p> :
+      snapshot.reviewReasons.length===0 ? <p>Nenhum job em revisão nos últimos 30 dias.</p> :
+      <ul className="space-y-3">{snapshot.reviewReasons.map(({reason,total})=>{
+        const label=reviewLabels[reason] ?? reviewLabels.manual_investigation;
+        return <li key={reason} className="border-b border-slate-200 pb-2"><p className="font-semibold">{label.title}: {total}</p><p className="text-sm text-slate-600">{label.action}</p></li>;
+      })}</ul>}
+      <p className="text-xs text-slate-600">Classificação de triagem, não autorização para reprocessar. Nenhum dado pessoal é listado.</p>
     </Card>
     <Card className="space-y-3"><h2 className="font-bold text-lg">Sinais de atenção — últimos 15 minutos</h2>
       {snapshot.providers.length===0 ? <p>Sem chamadas recentes registradas; isto não comprova disponibilidade.</p> : snapshot.providers.map(p=><p key={p.provider} className="text-sm">{p.provider}: {p.requests} chamadas, {p.failures} falhas, {p.insufficient_balance} sem saldo.</p>)}
